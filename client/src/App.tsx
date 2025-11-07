@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Students from "./pages/Students";
 import Lottery from "./pages/Lottery";
+import StudentView from "./pages/StudentView";
 
 function Router() {
   return (
@@ -14,6 +15,7 @@ function Router() {
       <Route path={"/"} component={Home} />
       <Route path={"/students"} component={Students} />
       <Route path={"/lottery"} component={Lottery} />
+      <Route path={"/student-view"} component={StudentView} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

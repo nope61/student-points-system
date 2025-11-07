@@ -94,7 +94,26 @@ export default function Home() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            <Card className="hover:shadow-2xl transition-all duration-300 border-2 hover:border-green-300">
+              <CardHeader className="bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-t-lg">
+                <CardTitle className="text-2xl flex items-center gap-3">
+                  <Users className="w-8 h-8" />
+                  學生查看
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <p className="text-muted-foreground mb-6">
+                  學生可以查看自己的積分狀況、積分變動歷史以及抽獎記錄。
+                </p>
+                <Link href="/student-view">
+                  <Button className="w-full h-12 text-lg bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600">
+                    查看積分
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+
             <Card className="hover:shadow-2xl transition-all duration-300 border-2 hover:border-indigo-300">
               <CardHeader className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-t-lg">
                 <CardTitle className="text-2xl flex items-center gap-3">
