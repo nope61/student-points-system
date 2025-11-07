@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, students, pointRecords, lotteryRecords, InsertStudent, InsertPointRecord, InsertLotteryRecord } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,84 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Student queries
+export async function getAllStudents() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(students).orderBy(students.studentNumber);
+}
+
+export async function getStudentById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(students).where(eq(students.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createStudent(student: InsertStudent) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(students).values(student);
+  return result;
+}
+
+export async function updateStudentPoints(id: number, points: number, totalEarned: number, totalSpent: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(students)
+    .set({ 
+      currentPoints: points,
+      totalEarned,
+      totalSpent,
+      updatedAt: new Date()
+    })
+    .where(eq(students.id, id));
+}
+
+// Point record queries
+export async function createPointRecord(record: InsertPointRecord) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return await db.insert(pointRecords).values(record);
+}
+
+export async function getPointRecordsByStudent(studentId: number, limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(pointRecords)
+    .where(eq(pointRecords.studentId, studentId))
+    .orderBy(desc(pointRecords.createdAt))
+    .limit(limit);
+}
+
+export async function getAllPointRecords(limit = 100) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(pointRecords)
+    .orderBy(desc(pointRecords.createdAt))
+    .limit(limit);
+}
+
+// Lottery record queries
+export async function createLotteryRecord(record: InsertLotteryRecord) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return await db.insert(lotteryRecords).values(record);
+}
+
+export async function getLotteryRecordsByStudent(studentId: number, limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(lotteryRecords)
+    .where(eq(lotteryRecords.studentId, studentId))
+    .orderBy(desc(lotteryRecords.createdAt))
+    .limit(limit);
+}
+
+export async function getAllLotteryRecords(limit = 100) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(lotteryRecords)
+    .orderBy(desc(lotteryRecords.createdAt))
+    .limit(limit);
+}

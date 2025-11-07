@@ -25,4 +25,49 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * Students table - stores information about the 31 students
+ */
+export const students = mysqlTable("students", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  studentNumber: varchar("studentNumber", { length: 50 }).notNull().unique(),
+  currentPoints: int("currentPoints").default(0).notNull(),
+  totalEarned: int("totalEarned").default(0).notNull(),
+  totalSpent: int("totalSpent").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Student = typeof students.$inferSelect;
+export type InsertStudent = typeof students.$inferInsert;
+
+/**
+ * Point records table - tracks all point changes (add/subtract)
+ */
+export const pointRecords = mysqlTable("pointRecords", {
+  id: int("id").autoincrement().primaryKey(),
+  studentId: int("studentId").notNull(),
+  points: int("points").notNull(), // positive for add, negative for subtract
+  reason: text("reason"),
+  operatorId: int("operatorId").notNull(), // user who made the change
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type PointRecord = typeof pointRecords.$inferSelect;
+export type InsertPointRecord = typeof pointRecords.$inferInsert;
+
+/**
+ * Lottery records table - tracks lottery draws
+ */
+export const lotteryRecords = mysqlTable("lotteryRecords", {
+  id: int("id").autoincrement().primaryKey(),
+  studentId: int("studentId").notNull(),
+  pointsSpent: int("pointsSpent").notNull(),
+  prize: varchar("prize", { length: 200 }),
+  operatorId: int("operatorId").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type LotteryRecord = typeof lotteryRecords.$inferSelect;
+export type InsertLotteryRecord = typeof lotteryRecords.$inferInsert;
