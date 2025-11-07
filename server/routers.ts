@@ -60,6 +60,56 @@ export const appRouter = router({
   }),
 
   points: router({
+    batchUpdate: protectedProcedure
+      .input(z.object({
+        studentIds: z.array(z.number()),
+        points: z.number(),
+        reason: z.string().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const results = [];
+        
+        for (const studentId of input.studentIds) {
+          const student = await db.getStudentById(studentId);
+          if (!student) {
+            results.push({ studentId, success: false, error: 'Student not found' });
+            continue;
+          }
+
+          const newPoints = student.currentPoints + input.points;
+          const newTotalEarned = input.points > 0 ? student.totalEarned + input.points : student.totalEarned;
+          const newTotalSpent = input.points < 0 ? student.totalSpent + Math.abs(input.points) : student.totalSpent;
+
+          try {
+            await db.updateStudentPoints(
+              studentId,
+              newPoints,
+              newTotalEarned,
+              newTotalSpent
+            );
+
+            await db.createPointRecord({
+              studentId,
+              points: input.points,
+              reason: input.reason || (input.points > 0 ? '批量加分' : '批量減分'),
+              operatorId: ctx.user.id,
+            });
+            
+            results.push({ studentId, success: true });
+          } catch (error) {
+            results.push({ studentId, success: false, error: 'Update failed' });
+          }
+        }
+
+        return { 
+          success: true, 
+          results,
+          total: input.studentIds.length,
+          succeeded: results.filter(r => r.success).length,
+          failed: results.filter(r => !r.success).length,
+        };
+      }),
+
     add: protectedProcedure
       .input(z.object({
         studentId: z.number(),
