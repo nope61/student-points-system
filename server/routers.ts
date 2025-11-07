@@ -169,22 +169,24 @@ export const appRouter = router({
         return { success: true, student: { id: student.id, name: student.name, studentNumber: student.studentNumber } };
       }),
     
-    me: publicProcedure.query(({ ctx }) => {
-      const sessionToken = ctx.req.cookies['student_session'];
+    me: publicProcedure.query(async ({ ctx }) => {
+      const sessionToken = ctx.req?.cookies?.['student_session'];
       if (!sessionToken) return null;
       
       const session = studentSessions.get(sessionToken);
       if (!session) return null;
       
-      return db.getStudentById(session.studentId);
+      return await db.getStudentById(session.studentId);
     }),
     
     logout: publicProcedure.mutation(({ ctx }) => {
-      const sessionToken = ctx.req.cookies['student_session'];
+      const sessionToken = ctx.req?.cookies?.['student_session'];
       if (sessionToken) {
         studentSessions.delete(sessionToken);
       }
-      ctx.res.clearCookie('student_session');
+      if (ctx.res?.clearCookie) {
+        ctx.res.clearCookie('student_session');
+      }
       return { success: true };
     }),
   }),
@@ -232,7 +234,7 @@ export const appRouter = router({
         }
 
         // Get session token to find operator
-        const sessionToken = ctx.req.cookies['student_session'];
+        const sessionToken = ctx.req?.cookies?.['student_session'];
         let operatorId = 1; // default
         if (sessionToken) {
           const session = studentSessions.get(sessionToken);
