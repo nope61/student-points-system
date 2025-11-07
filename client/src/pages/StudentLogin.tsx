@@ -15,9 +15,10 @@ export default function StudentLogin() {
   const [password, setPassword] = useState("");
 
   const login = trpc.studentAuth.login.useMutation({
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast.success("登入成功！");
-      setLocation("/student-dashboard");
+      // 跳轉到學生專屬頁面
+      setLocation(`/student/${data.student.id}`);
     },
     onError: (error) => {
       toast.error(error.message);
