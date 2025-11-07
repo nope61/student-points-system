@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { APP_TITLE, getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { Loader2, Plus, Minus, Trophy, Home, CheckSquare, Square } from "lucide-react";
+import { Loader2, Plus, Minus, Trophy, Home, CheckSquare, Square, Eye } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Link } from "wouter";
@@ -269,7 +269,20 @@ export default function Students() {
             >
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
-                  <span>{student.name}</span>
+                  <div className="flex items-center gap-2">
+                    <span>{student.name}</span>
+                    <Link href={`/student/${student.id}`}>
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={(e) => e.stopPropagation()}
+                        className="gap-1"
+                      >
+                        <Eye className="w-3 h-3" />
+                        查看
+                      </Button>
+                    </Link>
+                  </div>
                   <span className="text-sm font-normal text-muted-foreground">
                     {student.studentNumber}
                   </span>

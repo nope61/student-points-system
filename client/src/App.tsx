@@ -5,6 +5,7 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import StudentProfile from "./pages/StudentProfile";
 import Students from "./pages/Students";
 import Lottery from "./pages/Lottery";
 import StudentView from "./pages/StudentView";
@@ -16,6 +17,7 @@ function Router() {
     <Switch>
       <Route path={"/"} component={Home} />
       <Route path={"/students"} component={Students} />
+      <Route path={"/student/:id"} component={StudentProfile} />
       <Route path={"/lottery"} component={Lottery} />
       <Route path={"/student-view"} component={StudentView} />
       <Route path={"/student-login"} component={StudentLogin} />
