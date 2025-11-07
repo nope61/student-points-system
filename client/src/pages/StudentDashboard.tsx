@@ -4,7 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { APP_TITLE } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { Loader2, Home, LogOut, Trophy, TrendingUp, TrendingDown, Calendar, User, Sparkles, Edit } from "lucide-react";
+import { Loader2, Home, LogOut, Trophy, TrendingUp, TrendingDown, Calendar, User, Sparkles, Edit, LineChart as LineChartIcon } from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Link, useLocation } from "wouter";
@@ -166,6 +167,78 @@ export default function StudentDashboard() {
               修改名字
             </Button>
           </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <LineChartIcon className="w-5 h-5" />
+                積分變動趨勢
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {pointHistory && pointHistory.length > 0 ? (
+                <ResponsiveContainer width="100%" height={300}>
+                  <AreaChart
+                    data={[...pointHistory].reverse().map((record, index, arr) => {
+                      // Calculate cumulative points at each record
+                      let cumulativePoints = student.currentPoints;
+                      for (let i = arr.length - 1; i > index; i--) {
+                        cumulativePoints -= arr[i].points;
+                      }
+                      return {
+                        date: new Date(record.createdAt).toLocaleDateString('zh-TW', { month: 'short', day: 'numeric' }),
+                        points: cumulativePoints,
+                        change: record.points,
+                      };
+                    })}
+                    margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+                  >
+                    <defs>
+                      <linearGradient id="colorPoints" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.8}/>
+                        <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                    <XAxis 
+                      dataKey="date" 
+                      stroke="#6b7280"
+                      style={{ fontSize: '12px' }}
+                    />
+                    <YAxis 
+                      stroke="#6b7280"
+                      style={{ fontSize: '12px' }}
+                    />
+                    <Tooltip 
+                      contentStyle={{ 
+                        backgroundColor: 'white', 
+                        border: '1px solid #e5e7eb',
+                        borderRadius: '8px',
+                        padding: '8px'
+                      }}
+                      formatter={(value: any, name: string) => {
+                        if (name === 'points') return [value, '積分'];
+                        if (name === 'change') return [value > 0 ? `+${value}` : value, '變動'];
+                        return [value, name];
+                      }}
+                    />
+                    <Area 
+                      type="monotone" 
+                      dataKey="points" 
+                      stroke="#10b981" 
+                      strokeWidth={2}
+                      fillOpacity={1} 
+                      fill="url(#colorPoints)" 
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-[300px] flex items-center justify-center text-muted-foreground">
+                  暫無數據可顯示
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="border-2 border-green-200 bg-gradient-to-br from-green-50 to-green-100">
