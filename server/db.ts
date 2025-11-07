@@ -170,3 +170,27 @@ export async function getAllLotteryRecords(limit = 100) {
     .orderBy(desc(lotteryRecords.createdAt))
     .limit(limit);
 }
+
+// Student authentication
+export async function getStudentByNumber(studentNumber: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(students).where(eq(students.studentNumber, studentNumber)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateStudentName(id: number, name: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(students)
+    .set({ name, updatedAt: new Date() })
+    .where(eq(students.id, id));
+}
+
+export async function updateStudentPassword(id: number, password: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(students)
+    .set({ password, updatedAt: new Date() })
+    .where(eq(students.id, id));
+}

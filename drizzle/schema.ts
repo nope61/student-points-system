@@ -32,6 +32,7 @@ export const students = mysqlTable("students", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 100 }).notNull(),
   studentNumber: varchar("studentNumber", { length: 50 }).notNull().unique(),
+  password: varchar("password", { length: 100 }).default("123456").notNull(),
   currentPoints: int("currentPoints").default(0).notNull(),
   totalEarned: int("totalEarned").default(0).notNull(),
   totalSpent: int("totalSpent").default(0).notNull(),

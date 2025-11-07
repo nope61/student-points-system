@@ -8,6 +8,8 @@ import Home from "./pages/Home";
 import Students from "./pages/Students";
 import Lottery from "./pages/Lottery";
 import StudentView from "./pages/StudentView";
+import StudentLogin from "./pages/StudentLogin";
+import StudentDashboard from "./pages/StudentDashboard";
 
 function Router() {
   return (
@@ -16,6 +18,8 @@ function Router() {
       <Route path={"/students"} component={Students} />
       <Route path={"/lottery"} component={Lottery} />
       <Route path={"/student-view"} component={StudentView} />
+      <Route path={"/student-login"} component={StudentLogin} />
+      <Route path={"/student-dashboard"} component={StudentDashboard} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

@@ -99,16 +99,16 @@ export default function Home() {
               <CardHeader className="bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-t-lg">
                 <CardTitle className="text-2xl flex items-center gap-3">
                   <Users className="w-8 h-8" />
-                  學生查看
+                  學生登入
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-6">
                 <p className="text-muted-foreground mb-6">
-                  學生可以查看自己的積分狀況、積分變動歷史以及抽獎記錄。
+                  學生可以登入查看自己的積分、修改名字並自主參與抽獎活動。
                 </p>
-                <Link href="/student-view">
+                <Link href="/student-login">
                   <Button className="w-full h-12 text-lg bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600">
-                    查看積分
+                    學生登入
                   </Button>
                 </Link>
               </CardContent>

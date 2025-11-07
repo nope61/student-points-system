@@ -1,0 +1,1 @@
+ALTER TABLE `students` ADD `password` varchar(100) DEFAULT '123456' NOT NULL;
