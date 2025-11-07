@@ -33,6 +33,26 @@ export const appRouter = router({
         return { success: true };
       }),
     
+    updatePassword: publicProcedure
+      .input(z.object({
+        id: z.number(),
+        oldPassword: z.string(),
+        newPassword: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        // 驗證舊密碼
+        const student = await db.getStudentById(input.id);
+        if (!student) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: '找不到學生' });
+        }
+        if (student.password !== input.oldPassword) {
+          throw new TRPCError({ code: 'UNAUTHORIZED', message: '舊密碼錯誤' });
+        }
+        // 更新密碼
+        await db.updateStudentPassword(input.id, input.newPassword);
+        return { success: true };
+      }),
+    
     list: publicProcedure.query(async () => {
       return await db.getAllStudents();
     }),
