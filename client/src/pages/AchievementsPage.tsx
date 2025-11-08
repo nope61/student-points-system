@@ -33,10 +33,25 @@ export default function AchievementsPage() {
     switch (rewardType) {
       case "POINTS":
         return "💰";
-      case "GOLDEN_KEY":
-        return "🗝️";
+      case "GOLDEN_TALISMAN":
+        return "🎯";
+      case "RAINBOW_STONE":
+        return "💎";
       default:
         return "🎁";
+    }
+  };
+
+  const getRewardText = (rewardType: string) => {
+    switch (rewardType) {
+      case "POINTS":
+        return "積分";
+      case "GOLDEN_TALISMAN":
+        return "金符";
+      case "RAINBOW_STONE":
+        return "彩石";
+      default:
+        return "獎勵";
     }
   };
 
@@ -124,7 +139,7 @@ export default function AchievementsPage() {
                         <div className="flex items-center gap-2">
                           <span className="text-2xl">{getRewardIcon(achievement.rewardType)}</span>
                           <span className="font-bold text-lg text-orange-600">
-                            {achievement.rewardAmount}
+                            {achievement.rewardAmount} {getRewardText(achievement.rewardType)}
                           </span>
                         </div>
                       </div>
