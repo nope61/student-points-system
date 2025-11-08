@@ -125,7 +125,7 @@ export default function StudentProfile() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-100">
       <header className="bg-white shadow-sm border-b">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link href="/students">
               <Button variant="ghost" size="icon">
@@ -137,7 +137,7 @@ export default function StudentProfile() {
                 <Home className="w-5 h-5" />
               </Button>
             </Link>
-            <h1 className="text-2xl font-bold text-purple-900">{APP_TITLE}</h1>
+            <h1 className="text-lg sm:text-2xl font-bold text-purple-900">{APP_TITLE}</h1>
           </div>
         </div>
       </header>
@@ -146,8 +146,8 @@ export default function StudentProfile() {
         {/* 學生資料卡片 */}
         <Card className="mb-6 border-2 border-purple-300 bg-gradient-to-r from-purple-50 to-pink-50">
           <CardHeader>
-            <CardTitle className="text-3xl text-purple-900 flex items-center gap-3">
-              <div className="w-16 h-16 rounded-full bg-purple-500 text-white flex items-center justify-center text-2xl font-bold">
+            <CardTitle className="text-2xl sm:text-3xl text-purple-900 flex items-center gap-3">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-purple-500 text-white flex items-center justify-center text-xl sm:text-2xl font-bold">
                 {student.name.charAt(0)}
               </div>
               <div>
@@ -157,7 +157,7 @@ export default function StudentProfile() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex gap-2 mb-4">
+            <div className="flex flex-wrap gap-2 mb-4">
               <Dialog open={nameDialogOpen} onOpenChange={setNameDialogOpen}>
                 <DialogTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-2">

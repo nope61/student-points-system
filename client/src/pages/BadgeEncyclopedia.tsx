@@ -132,7 +132,7 @@ export default function BadgeEncyclopedia() {
           </Button>
           <div className="flex items-center gap-2">
             <Book className="w-6 h-6 text-purple-600" />
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+            <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
               徽章圖鑑
             </h1>
           </div>
@@ -144,7 +144,7 @@ export default function BadgeEncyclopedia() {
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
               <span>{student.name} 的徽章收藏</span>
-              <span className="text-2xl font-bold text-purple-600">{collectionRate}%</span>
+              <span className="text-xl sm:text-2xl font-bold text-purple-600">{collectionRate}%</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -163,7 +163,7 @@ export default function BadgeEncyclopedia() {
             </div>
 
             {/* 系列進度統計 */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mt-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mt-6">
               {seriesOrder.map((series) => {
                 const progress = seriesProgress.find((p) => p.series === series);
                 if (!progress) return null;

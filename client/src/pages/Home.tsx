@@ -17,18 +17,18 @@ export default function Home() {
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
       <header className="bg-white/80 backdrop-blur-sm shadow-sm border-b sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {APP_LOGO && (
-              <img src={APP_LOGO} alt="Logo" className="w-10 h-10 rounded-lg" />
+              <img src={APP_LOGO} alt="Logo" className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg" />
             )}
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+            <h1 className="text-lg sm:text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
               {APP_TITLE}
             </h1>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             {isAuthenticated ? (
               <>
-                <span className="text-sm text-muted-foreground">歡迎，{user?.name}</span>
+                <span className="hidden sm:inline text-sm text-muted-foreground">歡迎，{user?.name}</span>
                 <Button variant="outline" size="sm" onClick={() => logout()}>
                   <LogOut className="w-4 h-4 mr-2" />
                   登出
@@ -46,10 +46,10 @@ export default function Home() {
       <main className="container mx-auto px-4 py-12">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-5xl font-bold mb-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
               學生積分管理系統
             </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto px-4">
               透過積分激勵學生表現，讓學習更有動力。老師可以輕鬆管理學生積分，學生可以用積分參與抽獎活動。
             </p>
           </div>

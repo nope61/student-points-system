@@ -189,15 +189,15 @@ export default function GachaPage() {
                 <Home className="w-5 h-5" />
               </Button>
             </Link>
-            <h1 className="text-2xl font-bold text-purple-900">榮耀徽章抽獎</h1>
+            <h1 className="text-lg sm:text-2xl font-bold text-purple-900">榮耀徽章抽獎</h1>
           </div>
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 bg-yellow-100 px-4 py-2 rounded-full">
+            <div className="flex items-center gap-2 bg-yellow-100 px-3 sm:px-4 py-2 rounded-full">
               <Coins className="w-5 h-5 text-yellow-600" />
               <span className="font-bold text-yellow-900">{student.currentPoints}</span>
             </div>
             <Link href={`/badge-collection/${studentId}`}>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" className="hidden sm:flex">
                 <Trophy className="w-4 h-4 mr-2" />
                 徽章收藏
               </Button>
