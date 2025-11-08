@@ -94,7 +94,7 @@ export default function Home() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
             <Card className="hover:shadow-2xl transition-all duration-300 border-2 hover:border-green-300">
               <CardHeader className="bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-t-lg">
                 <CardTitle className="text-2xl flex items-center gap-3">
@@ -128,25 +128,6 @@ export default function Home() {
                 <Link href="/students">
                   <Button className="w-full h-12 text-lg bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600">
                     進入管理
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
-
-            <Card className="hover:shadow-2xl transition-all duration-300 border-2 hover:border-purple-300">
-              <CardHeader className="bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-t-lg">
-                <CardTitle className="text-2xl flex items-center gap-3">
-                  <Trophy className="w-8 h-8" />
-                  積分抽獎
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <p className="text-muted-foreground mb-6">
-                  學生可以使用累積的積分參與抽獎活動，有機會獲得不同等級的獎品，增加學習動力。
-                </p>
-                <Link href="/lottery">
-                  <Button className="w-full h-12 text-lg bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600">
-                    前往抽獎
                   </Button>
                 </Link>
               </CardContent>
