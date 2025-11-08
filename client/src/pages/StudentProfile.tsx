@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_TITLE } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { Loader2, Home, ArrowLeft, TrendingUp, Award, History, Edit, Key } from "lucide-react";
+import { Loader2, Home, ArrowLeft, TrendingUp, Award, History, Edit, Key, Sparkles, Trophy } from "lucide-react";
 import { Link, useParams } from "wouter";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -280,6 +280,41 @@ export default function StudentProfile() {
                 <p className="text-sm text-muted-foreground mb-1">累計使用</p>
                 <p className="text-3xl font-bold text-orange-600">{student.totalSpent}</p>
               </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Gacha系統入口 */}
+        <Card className="mb-6 bg-gradient-to-br from-purple-500 to-pink-500 text-white">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Sparkles className="w-5 h-5" />
+              榮耀徽章系統
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-white/90 mb-4 text-sm">
+              使用積分購買鑰匙，開啟抽獎獲得榮耀徽章！
+            </p>
+            <div className="flex gap-2 flex-wrap">
+              <Link href={`/key-shop/${studentId}`}>
+                <Button variant="secondary" size="sm" className="gap-1">
+                  <Key className="w-4 h-4" />
+                  鑰匙商店
+                </Button>
+              </Link>
+              <Link href={`/gacha/${studentId}`}>
+                <Button variant="secondary" size="sm" className="gap-1">
+                  <Sparkles className="w-4 h-4" />
+                  開始抽獎
+                </Button>
+              </Link>
+              <Link href={`/badge-collection/${studentId}`}>
+                <Button variant="secondary" size="sm" className="gap-1">
+                  <Trophy className="w-4 h-4" />
+                  徽章收藏
+                </Button>
+              </Link>
             </div>
           </CardContent>
         </Card>

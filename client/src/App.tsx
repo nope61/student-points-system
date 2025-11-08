@@ -7,6 +7,9 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import StudentProfile from "./pages/StudentProfile";
 import ModificationHistory from "./pages/ModificationHistory";
+import KeyShop from "./pages/KeyShop";
+import GachaPage from "./pages/GachaPage";
+import BadgeCollection from "./pages/BadgeCollection";
 import Students from "./pages/Students";
 import Lottery from "./pages/Lottery";
 import StudentView from "./pages/StudentView";
@@ -24,6 +27,9 @@ function Router() {
       <Route path={"/student-login"} component={StudentLogin} />
       <Route path={"/student-dashboard"} component={StudentDashboard} />
       <Route path={"/modification-history"} component={ModificationHistory} />
+      <Route path={"/key-shop/:studentId"} component={KeyShop} />
+      <Route path={"/gacha/:studentId"} component={GachaPage} />
+      <Route path={"/badge-collection/:studentId"} component={BadgeCollection} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

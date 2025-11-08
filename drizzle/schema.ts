@@ -87,3 +87,95 @@ export const studentModificationHistory = mysqlTable("studentModificationHistory
 
 export type StudentModificationHistory = typeof studentModificationHistory.$inferSelect;
 export type InsertStudentModificationHistory = typeof studentModificationHistory.$inferInsert;
+
+/**
+ * Gacha System Tables
+ */
+
+// Badge rarity enum
+export const badgeRarityEnum = mysqlEnum("badgeRarity", [
+  "COMMON",
+  "UNCOMMON",
+  "RARE",
+  "EPIC",
+  "LEGENDARY",
+  "MYTHICAL",
+  "ONE_ABOVE_ALL"
+]);
+
+// Key type enum
+export const keyTypeEnum = mysqlEnum("keyType", ["BRONZE", "SILVER", "GOLD"]);
+
+// Badges table - defines all available badges
+export const badges = mysqlTable("badges", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  description: text("description"),
+  rarity: badgeRarityEnum.notNull(),
+  imageUrl: varchar("imageUrl", { length: 500 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Badge = typeof badges.$inferSelect;
+export type InsertBadge = typeof badges.$inferInsert;
+
+// Student badges - tracks which badges each student owns
+export const studentBadges = mysqlTable("studentBadges", {
+  id: int("id").autoincrement().primaryKey(),
+  studentId: int("studentId").notNull(),
+  badgeId: int("badgeId").notNull(),
+  quantity: int("quantity").default(1).notNull(),
+  obtainedAt: timestamp("obtainedAt").defaultNow().notNull(),
+});
+
+export type StudentBadge = typeof studentBadges.$inferSelect;
+export type InsertStudentBadge = typeof studentBadges.$inferInsert;
+
+// Student keys - tracks how many keys each student owns
+export const studentKeys = mysqlTable("studentKeys", {
+  id: int("id").autoincrement().primaryKey(),
+  studentId: int("studentId").notNull(),
+  keyType: keyTypeEnum.notNull(),
+  quantity: int("quantity").default(0).notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type StudentKey = typeof studentKeys.$inferSelect;
+export type InsertStudentKey = typeof studentKeys.$inferInsert;
+
+// Student fragments - tracks badge fragments for exchange
+export const studentFragments = mysqlTable("studentFragments", {
+  id: int("id").autoincrement().primaryKey(),
+  studentId: int("studentId").notNull().unique(),
+  fragmentCount: int("fragmentCount").default(0).notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type StudentFragment = typeof studentFragments.$inferSelect;
+export type InsertStudentFragment = typeof studentFragments.$inferInsert;
+
+// Gacha history - tracks all gacha pulls
+export const gachaHistory = mysqlTable("gachaHistory", {
+  id: int("id").autoincrement().primaryKey(),
+  studentId: int("studentId").notNull(),
+  keyType: keyTypeEnum.notNull(),
+  badgeId: int("badgeId").notNull(),
+  rarity: badgeRarityEnum.notNull(),
+  pullCount: int("pullCount").default(1).notNull(), // 1 for single, 10 for ten-pull
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type GachaHistory = typeof gachaHistory.$inferSelect;
+export type InsertGachaHistory = typeof gachaHistory.$inferInsert;
+
+// Pity counter - tracks pulls for pity system
+export const pityCounter = mysqlTable("pityCounter", {
+  id: int("id").autoincrement().primaryKey(),
+  studentId: int("studentId").notNull(),
+  keyType: keyTypeEnum.notNull(),
+  pullsSinceLastLegendary: int("pullsSinceLastLegendary").default(0).notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type PityCounter = typeof pityCounter.$inferSelect;
+export type InsertPityCounter = typeof pityCounter.$inferInsert;

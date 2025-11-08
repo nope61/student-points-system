@@ -402,6 +402,178 @@ export const appRouter = router({
         return await db.getAllLotteryRecords(input.limit);
       }),
   }),
+
+  // Gacha System Routes
+  gacha: router({
+    // Get all badges
+    getAllBadges: publicProcedure.query(async () => {
+      return await db.getAllBadges();
+    }),
+
+    // Get student's keys
+    getStudentKeys: publicProcedure
+      .input(z.object({ studentId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getStudentKeys(input.studentId);
+      }),
+
+    // Purchase keys with points
+    purchaseKey: publicProcedure
+      .input(z.object({
+        studentId: z.number(),
+        keyType: z.enum(["BRONZE", "SILVER", "GOLD"]),
+        quantity: z.number().min(1),
+      }))
+      .mutation(async ({ input }) => {
+        const { studentId, keyType, quantity } = input;
+        
+        // Key prices
+        const keyPrices = {
+          BRONZE: 100,
+          SILVER: 500,
+          GOLD: 2000,
+        };
+        
+        const totalCost = keyPrices[keyType] * quantity;
+        
+        // Check if student has enough points
+        const student = await db.getStudentById(studentId);
+        if (!student) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: '找不到學生' });
+        }
+        
+        if (student.currentPoints < totalCost) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: '積分不足' });
+        }
+        
+        // Deduct points and update total spent
+        await db.updateStudentPoints(
+          studentId,
+          student.currentPoints - totalCost,
+          student.totalEarned,
+          student.totalSpent + totalCost
+        );
+        
+        // Add keys to student
+        const currentKey = await db.getStudentKeyByType(studentId, keyType);
+        const newQuantity = (currentKey?.quantity || 0) + quantity;
+        await db.updateStudentKeyQuantity(studentId, keyType, newQuantity);
+        
+        return {
+          success: true,
+          newPoints: student.currentPoints - totalCost,
+          newKeyQuantity: newQuantity,
+        };
+      }),
+
+    // Perform gacha pull (single pull)
+    pullGacha: publicProcedure
+      .input(z.object({
+        studentId: z.number(),
+        keyType: z.enum(["BRONZE", "SILVER", "GOLD"]),
+      }))
+      .mutation(async ({ input }) => {
+        const { studentId, keyType } = input;
+        
+        // Check if student has the key
+        const currentKey = await db.getStudentKeyByType(studentId, keyType);
+        if (!currentKey || currentKey.quantity < 1) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: '鑰匙不足' });
+        }
+        
+        // Deduct key
+        await db.updateStudentKeyQuantity(studentId, keyType, currentKey.quantity - 1);
+        
+        // Determine rarity based on probability
+        const rarity = determineRarity(keyType);
+        
+        // Get a random badge of that rarity
+        const badgesOfRarity = await db.getBadgesByRarity(rarity);
+        if (badgesOfRarity.length === 0) {
+          throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: '找不到對應稀有度的徽章' });
+        }
+        
+        const randomBadge = badgesOfRarity[Math.floor(Math.random() * badgesOfRarity.length)];
+        
+        // Add badge to student
+        await db.addStudentBadge(studentId, randomBadge.id);
+        
+        // Record gacha history
+        await db.addGachaHistory({
+          studentId,
+          keyType,
+          badgeId: randomBadge.id,
+          rarity,
+          pullCount: 1,
+        });
+        
+        return {
+          success: true,
+          badge: randomBadge,
+          rarity,
+        };
+      }),
+
+    // Get student's badge collection
+    getStudentBadges: publicProcedure
+      .input(z.object({ studentId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getStudentBadges(input.studentId);
+      }),
+
+    // Get gacha history
+    getGachaHistory: publicProcedure
+      .input(z.object({ studentId: z.number(), limit: z.number().optional() }))
+      .query(async ({ input }) => {
+        return await db.getGachaHistory(input.studentId, input.limit);
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
+
+// Helper function to determine rarity based on probability matrix
+function determineRarity(keyType: "BRONZE" | "SILVER" | "GOLD"): "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY" | "MYTHICAL" | "ONE_ABOVE_ALL" {
+  const probabilities = {
+    BRONZE: [
+      { rarity: "COMMON" as const, probability: 0.65 },
+      { rarity: "UNCOMMON" as const, probability: 0.25 },
+      { rarity: "RARE" as const, probability: 0.08 },
+      { rarity: "EPIC" as const, probability: 0.015 },
+      { rarity: "LEGENDARY" as const, probability: 0.004 },
+      { rarity: "MYTHICAL" as const, probability: 0.0009 },
+      { rarity: "ONE_ABOVE_ALL" as const, probability: 0.0001 },
+    ],
+    SILVER: [
+      { rarity: "COMMON" as const, probability: 0.30 },
+      { rarity: "UNCOMMON" as const, probability: 0.40 },
+      { rarity: "RARE" as const, probability: 0.20 },
+      { rarity: "EPIC" as const, probability: 0.08 },
+      { rarity: "LEGENDARY" as const, probability: 0.015 },
+      { rarity: "MYTHICAL" as const, probability: 0.004 },
+      { rarity: "ONE_ABOVE_ALL" as const, probability: 0.001 },
+    ],
+    GOLD: [
+      { rarity: "UNCOMMON" as const, probability: 0.50 },
+      { rarity: "RARE" as const, probability: 0.30 },
+      { rarity: "EPIC" as const, probability: 0.15 },
+      { rarity: "LEGENDARY" as const, probability: 0.04 },
+      { rarity: "MYTHICAL" as const, probability: 0.008 },
+      { rarity: "ONE_ABOVE_ALL" as const, probability: 0.002 },
+    ],
+  };
+  
+  const pool = probabilities[keyType];
+  const random = Math.random();
+  let cumulative = 0;
+  
+  for (const item of pool) {
+    cumulative += item.probability;
+    if (random <= cumulative) {
+      return item.rarity;
+    }
+  }
+  
+  // Fallback (should never reach here)
+  return pool[0].rarity;
+}

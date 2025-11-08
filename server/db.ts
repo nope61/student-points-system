@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, students, pointRecords, lotteryRecords, studentModificationHistory, InsertStudent, InsertPointRecord, InsertLotteryRecord, InsertStudentModificationHistory } from "../drizzle/schema";
+import { InsertUser, users, students, pointRecords, lotteryRecords, studentModificationHistory, badges, studentBadges, studentKeys, studentFragments, gachaHistory, pityCounter, InsertStudent, InsertPointRecord, InsertLotteryRecord, InsertStudentModificationHistory, InsertBadge, InsertStudentBadge, InsertStudentKey, InsertGachaHistory } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -235,4 +235,161 @@ export async function getModificationHistoryByStudent(studentId: number, limit =
     .where(eq(studentModificationHistory.studentId, studentId))
     .orderBy(desc(studentModificationHistory.createdAt))
     .limit(limit);
+}
+
+// ==================== Gacha System Functions ====================
+
+// Badge queries
+export async function getAllBadges() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(badges).orderBy(badges.id);
+}
+
+export async function getBadgeById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(badges).where(eq(badges.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getBadgesByRarity(rarity: "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY" | "MYTHICAL" | "ONE_ABOVE_ALL") {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(badges).where(eq(badges.rarity, rarity));
+}
+
+// Student keys queries
+export async function getStudentKeys(studentId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(studentKeys).where(eq(studentKeys.studentId, studentId));
+}
+
+export async function getStudentKeyByType(studentId: number, keyType: "BRONZE" | "SILVER" | "GOLD") {
+  const db = await getDb();
+  if (!db) return undefined;
+  const { and } = await import("drizzle-orm");
+  const result = await db.select().from(studentKeys)
+    .where(and(
+      eq(studentKeys.studentId, studentId),
+      eq(studentKeys.keyType, keyType)
+    ))
+    .limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateStudentKeyQuantity(studentId: number, keyType: "BRONZE" | "SILVER" | "GOLD", quantity: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await getStudentKeyByType(studentId, keyType);
+  if (existing) {
+    await db.update(studentKeys)
+      .set({ quantity, updatedAt: new Date() })
+      .where(eq(studentKeys.id, existing.id));
+  } else {
+    await db.insert(studentKeys).values({
+      studentId,
+      keyType: keyType as any,
+      quantity,
+    });
+  }
+}
+
+// Student badges queries
+export async function getStudentBadges(studentId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db.select({
+    id: studentBadges.id,
+    badgeId: studentBadges.badgeId,
+    quantity: studentBadges.quantity,
+    obtainedAt: studentBadges.obtainedAt,
+    badgeName: badges.name,
+    badgeDescription: badges.description,
+    badgeRarity: badges.rarity,
+    badgeImageUrl: badges.imageUrl,
+  })
+  .from(studentBadges)
+  .leftJoin(badges, eq(studentBadges.badgeId, badges.id))
+  .where(eq(studentBadges.studentId, studentId))
+  .orderBy(desc(studentBadges.obtainedAt));
+  
+  return result;
+}
+
+export async function addStudentBadge(studentId: number, badgeId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Check if student already has this badge
+  const { and } = await import("drizzle-orm");
+  const existing = await db.select().from(studentBadges)
+    .where(and(
+      eq(studentBadges.studentId, studentId),
+      eq(studentBadges.badgeId, badgeId)
+    ))
+    .limit(1);
+  
+  if (existing.length > 0) {
+    // Increment quantity
+    await db.update(studentBadges)
+      .set({ quantity: existing[0].quantity + 1 })
+      .where(eq(studentBadges.id, existing[0].id));
+  } else {
+    // Add new badge
+    await db.insert(studentBadges).values({
+      studentId,
+      badgeId,
+      quantity: 1,
+    });
+  }
+}
+
+// Gacha history
+export async function addGachaHistory(record: InsertGachaHistory) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return await db.insert(gachaHistory).values(record);
+}
+
+export async function getGachaHistory(studentId: number, limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(gachaHistory)
+    .where(eq(gachaHistory.studentId, studentId))
+    .orderBy(desc(gachaHistory.createdAt))
+    .limit(limit);
+}
+
+// Student fragments
+export async function getStudentFragments(studentId: number) {
+  const db = await getDb();
+  if (!db) return 0;
+  const result = await db.select().from(studentFragments)
+    .where(eq(studentFragments.studentId, studentId))
+    .limit(1);
+  return result.length > 0 ? result[0].fragmentCount : 0;
+}
+
+export async function updateStudentFragments(studentId: number, fragmentCount: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await db.select().from(studentFragments)
+    .where(eq(studentFragments.studentId, studentId))
+    .limit(1);
+  
+  if (existing.length > 0) {
+    await db.update(studentFragments)
+      .set({ fragmentCount, updatedAt: new Date() })
+      .where(eq(studentFragments.id, existing[0].id));
+  } else {
+    await db.insert(studentFragments).values({
+      studentId,
+      fragmentCount,
+    });
+  }
 }
