@@ -1,0 +1,1 @@
+ALTER TABLE `gachaHistory` ADD `keyQuality` enum('STANDARD','GOLD','ASTRAL','RAINBOW') DEFAULT 'STANDARD' NOT NULL;

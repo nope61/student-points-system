@@ -1,6 +1,6 @@
-import { desc, eq } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, students, pointRecords, lotteryRecords, InsertStudent, InsertPointRecord, InsertLotteryRecord } from "../drizzle/schema";
+import { InsertUser, users, students, pointRecords, lotteryRecords, studentModificationHistory, badges, studentBadges, studentKeys, studentFragments, gachaHistory, pityCounter, announcements, InsertStudent, InsertPointRecord, InsertLotteryRecord, InsertStudentModificationHistory, InsertBadge, InsertStudentBadge, InsertStudentKey, InsertGachaHistory, InsertAnnouncement } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -61,11 +61,11 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     }
 
     if (!values.lastSignedIn) {
-      values.lastSignedIn = new Date();
+      values.lastSignedIn = new Date().toISOString();
     }
 
     if (Object.keys(updateSet).length === 0) {
-      updateSet.lastSignedIn = new Date();
+      updateSet.lastSignedIn = new Date().toISOString();
     }
 
     await db.insert(users).values(values).onDuplicateKeyUpdate({
@@ -118,7 +118,6 @@ export async function updateStudentPoints(id: number, points: number, totalEarne
       currentPoints: points,
       totalEarned,
       totalSpent,
-      updatedAt: new Date()
     })
     .where(eq(students.id, id));
 }
@@ -182,468 +181,580 @@ export async function getStudentByNumber(studentNumber: string) {
 export async function updateStudentName(id: number, name: string) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
+  
+  // 獲取舊名字以記錄歷史
+  const student = await getStudentById(id);
+  if (student) {
+    await db.insert(studentModificationHistory).values({
+      studentId: id,
+      modificationType: "name",
+      oldValue: student.name,
+      newValue: name,
+    });
+  }
+  
   await db.update(students)
-    .set({ name, updatedAt: new Date() })
+    .set({ name })
     .where(eq(students.id, id));
 }
 
 export async function updateStudentPassword(id: number, password: string) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
+  
+  // 獲取舊密碼以記錄歷史
+  const student = await getStudentById(id);
+  if (student) {
+    await db.insert(studentModificationHistory).values({
+      studentId: id,
+      modificationType: "password",
+      oldValue: student.password,
+      newValue: password,
+    });
+  }
+  
   await db.update(students)
-    .set({ password, updatedAt: new Date() })
+    .set({ password })
     .where(eq(students.id, id));
 }
 
-// Achievement auto-trigger functions
-export async function checkAndUpdateAchievements(studentId: number) {
+// Student modification history queries
+export async function getAllModificationHistory(limit = 100) {
   const db = await getDb();
   if (!db) return [];
-
-  const completedAchievements: any[] = [];
-
-  // Get all achievements
-  const allAchievementsResult = await db.execute(`SELECT * FROM achievements`);
-  const allAchievements = ((allAchievementsResult[0] || []) as unknown) as any[];
-  
-  // Get student's current achievement progress
-  const studentProgressResult = await db.execute(`SELECT * FROM studentAchievements WHERE studentId = ${studentId}`);
-  const studentProgress = ((studentProgressResult[0] || []) as unknown) as any[];
-
-  // Get student's badges for checking collection achievements
-  const studentBadgesResult = await db.execute(`SELECT * FROM studentBadges WHERE studentId = ${studentId}`);
-  const studentBadges = ((studentBadgesResult[0] || []) as unknown) as any[];
-
-  // Get student's gacha history for checking milestone achievements
-  const gachaHistoryResult = await db.execute(`SELECT * FROM gachaHistory WHERE studentId = ${studentId}`);
-  const gachaHistoryData = ((gachaHistoryResult[0] || []) as unknown) as any[];
-
-  for (const achievement of allAchievements) {
-    // Skip if already completed and claimed
-    const progress = studentProgress.find(p => p.achievementId === achievement.id);
-    if (progress && progress.completed === 1 && progress.rewardClaimed === 1) {
-      continue;
-    }
-
-    let currentProgress = 0;
-    let isCompleted = false;
-
-    // Check achievement conditions based on category and type
-    switch (achievement.category) {
-      case 'COLLECTOR':
-        currentProgress = await checkCollectorAchievement(db, studentId, achievement, studentBadges);
-        break;
-      case 'CONNOISSEUR':
-        currentProgress = await checkConnoisseurAchievement(db, studentId, achievement, studentBadges);
-        break;
-      case 'MILESTONE':
-        currentProgress = await checkMilestoneAchievement(db, studentId, achievement, gachaHistoryData);
-        break;
-      case 'ULTIMATE_LEGEND':
-        currentProgress = await checkUltimateLegendAchievement(db, studentId, achievement, studentBadges);
-        break;
-    }
-
-    isCompleted = currentProgress >= achievement.conditionValue;
-
-    // Update or create progress record
-    if (progress) {
-      if (progress.progress !== currentProgress || (isCompleted && progress.completed !== 1)) {
-        await db.execute(`
-          UPDATE studentAchievements 
-          SET progress = ${currentProgress}, 
-              completed = ${isCompleted ? 1 : 0}, 
-              completedAt = ${isCompleted ? `'${new Date().toISOString()}'` : 'NULL'}
-          WHERE id = ${progress.id}
-        `);
-
-        if (isCompleted && progress.completed !== 1) {
-          completedAchievements.push(achievement);
-        }
-      }
-    } else {
-      await db.execute(`
-        INSERT INTO studentAchievements (studentId, achievementId, progress, completed, completedAt, rewardClaimed)
-        VALUES (${studentId}, ${achievement.id}, ${currentProgress}, ${isCompleted ? 1 : 0}, ${isCompleted ? `'${new Date().toISOString()}'` : 'NULL'}, 0)
-      `);
-
-      if (isCompleted) {
-        completedAchievements.push(achievement);
-      }
-    }
-  }
-
-  return completedAchievements;
+  return await db.select().from(studentModificationHistory)
+    .orderBy(desc(studentModificationHistory.createdAt))
+    .limit(limit);
 }
 
-async function checkCollectorAchievement(db: any, studentId: number, achievement: any, studentBadges: any[]) {
-  const conditionType = achievement.conditionType;
-  
-  switch (conditionType) {
-    case 'TOTAL_BADGES':
-      // Count unique badges (regardless of quality)
-      const uniqueBadges = new Set(studentBadges.map(b => b.badgeId));
-      return uniqueBadges.size;
-    
-    case 'SERIES_COMPLETE':
-      // Check if student has all badges from a specific series
-      // Extract series from achievement description (e.g., "學術之道")
-      const seriesMatch = achievement.description.match(/【(.+?)】/);
-      if (!seriesMatch) return 0;
-      const seriesName = seriesMatch[1];
-      
-      // Get all badges from this series
-      const seriesBadgesResult = await db.execute(`SELECT * FROM badges WHERE series = '${seriesName}'`);
-      const seriesBadges = seriesBadgesResult[0] as any[];
-      
-      // Count how many the student has
-      const studentHasSeries = studentBadges.filter(sb => 
-        seriesBadges.some(b => b.id === sb.badgeId && sb.badgeQuality === 'STANDARD')
-      );
-      
-      return studentHasSeries.length;
-    
-    case 'SERIES_COMMON':
-      // Check if student has all Common rarity badges from a series
-      const commonSeriesMatch = achievement.description.match(/【(.+?)】/);
-      if (!commonSeriesMatch) return 0;
-      const commonSeriesName = commonSeriesMatch[1];
-      
-      const commonSeriesBadgesResult = await db.execute(`SELECT * FROM badges WHERE series = '${commonSeriesName}'`);
-      const commonSeriesBadges = commonSeriesBadgesResult[0] as any[];
-      
-      const commonBadges = commonSeriesBadges.filter((b: any) => b.badgeRarity === 'COMMON');
-      const studentHasCommon = studentBadges.filter(sb =>
-        commonBadges.some((b: any) => b.id === sb.badgeId && sb.badgeQuality === 'STANDARD')
-      );
-      
-      return studentHasCommon.length;
-    
-    default:
-      return 0;
-  }
-}
-
-async function checkConnoisseurAchievement(db: any, studentId: number, achievement: any, studentBadges: any[]) {
-  const conditionType = achievement.conditionType;
-  
-  switch (conditionType) {
-    case 'GOLD_CRAFTED':
-      // Count badges with GOLD quality
-      return studentBadges.filter(b => b.badgeQuality === 'GOLD').length;
-    
-    case 'GOLD_UNIQUE':
-      // Count unique GOLD badges
-      const uniqueGold = new Set(
-        studentBadges.filter(b => b.badgeQuality === 'GOLD').map(b => b.badgeId)
-      );
-      return uniqueGold.size;
-    
-    case 'RAINBOW_CRAFTED':
-      // Count badges with RAINBOW quality
-      return studentBadges.filter(b => b.badgeQuality === 'RAINBOW').length;
-    
-    case 'RAINBOW_UNIQUE':
-      // Count unique RAINBOW badges
-      const uniqueRainbow = new Set(
-        studentBadges.filter(b => b.badgeQuality === 'RAINBOW').map(b => b.badgeId)
-      );
-      return uniqueRainbow.size;
-    
-    case 'ASTRAL_MUTATED':
-      // Count badges with ASTRAL quality
-      return studentBadges.filter(b => b.badgeQuality === 'ASTRAL').length;
-    
-    case 'ASTRAL_UNIQUE':
-      // Count unique ASTRAL badges
-      const uniqueAstral = new Set(
-        studentBadges.filter(b => b.badgeQuality === 'ASTRAL').map(b => b.badgeId)
-      );
-      return uniqueAstral.size;
-    
-    default:
-      return 0;
-  }
-}
-
-async function checkMilestoneAchievement(db: any, studentId: number, achievement: any, gachaHistory: any[]) {
-  const conditionType = achievement.conditionType;
-  
-  switch (conditionType) {
-    case 'KEY_USAGE_BRONZE':
-      return gachaHistory.filter((g: any) => g.keyType === 'BRONZE').length;
-    
-    case 'KEY_USAGE_SILVER':
-      return gachaHistory.filter((g: any) => g.keyType === 'SILVER').length;
-    
-    case 'KEY_USAGE_GOLD':
-      return gachaHistory.filter((g: any) => g.keyType === 'GOLD').length;
-    
-    case 'TOTAL_GACHA':
-      return gachaHistory.length;
-    
-    case 'GOLD_CRAFT_COUNT':
-      // Count gold crafting from badge crafting history
-      const goldCraftsResult = await db.execute(`SELECT * FROM badgeCraftingHistory WHERE studentId = ${studentId}`);
-      const goldCrafts = goldCraftsResult[0] as any[];
-      return goldCrafts.filter((c: any) => c.targetQuality === 'GOLD').length;
-    
-    case 'RAINBOW_CRAFT_COUNT':
-      // Count rainbow crafting
-      const rainbowCraftsResult = await db.execute(`SELECT * FROM badgeCraftingHistory WHERE studentId = ${studentId}`);
-      const rainbowCrafts = rainbowCraftsResult[0] as any[];
-      return rainbowCrafts.filter((c: any) => c.targetQuality === 'RAINBOW').length;
-    
-    default:
-      return 0;
-  }
-}
-
-async function checkUltimateLegendAchievement(db: any, studentId: number, achievement: any, studentBadges: any[]) {
-  const conditionType = achievement.conditionType;
-  
-  switch (conditionType) {
-    case 'ALL_GOLD':
-      // Count unique badges with GOLD quality
-      const uniqueGoldBadges = new Set(
-        studentBadges.filter(b => b.badgeQuality === 'GOLD').map(b => b.badgeId)
-      );
-      return uniqueGoldBadges.size;
-    
-    case 'LEGENDARY_BADGE':
-      // Check if student has O-LGND-001 badge
-      const legendaryBadgeResult = await db.execute(`SELECT * FROM badges WHERE badgeCode = 'O-LGND-001' LIMIT 1`);
-      const legendaryBadge = legendaryBadgeResult[0] as any[];
-      
-      if (legendaryBadge.length === 0) return 0;
-      
-      const hasLegendary = studentBadges.some(b => b.badgeId === legendaryBadge[0].id);
-      return hasLegendary ? 1 : 0;
-    
-    case 'ASTRAL_LEGENDARY':
-      // Check if student has ASTRAL O-LGND-001
-      const astralLegendaryResult = await db.execute(`SELECT * FROM badges WHERE badgeCode = 'O-LGND-001' LIMIT 1`);
-      const astralLegendary = astralLegendaryResult[0] as any[];
-      
-      if (astralLegendary.length === 0) return 0;
-      
-      const hasAstralLegendary = studentBadges.some(
-        b => b.badgeId === astralLegendary[0].id && b.badgeQuality === 'ASTRAL'
-      );
-      return hasAstralLegendary ? 1 : 0;
-    
-    default:
-      return 0;
-  }
-}
-
-// Admin reward redemption management functions
-export async function getAllRewardRedemptions(status?: string) {
+export async function getModificationHistoryByStudent(studentId: number, limit = 50) {
   const db = await getDb();
   if (!db) return [];
-
-  let query = `
-    SELECT 
-      rr.*,
-      s.name as studentName,
-      s.studentNumber,
-      r.name as rewardName,
-      r.tier as rewardTier,
-      r.description as rewardDescription
-    FROM rewardRedemptions rr
-    JOIN students s ON rr.studentId = s.id
-    JOIN rewards r ON rr.rewardId = r.id
-  `;
-
-  if (status) {
-    query += ` WHERE rr.status = '${status}'`;
-  }
-
-  query += ` ORDER BY rr.createdAt DESC`;
-
-  const result = await db.execute(query);
-  return ((result[0] || []) as unknown) as any[];
+  return await db.select().from(studentModificationHistory)
+    .where(eq(studentModificationHistory.studentId, studentId))
+    .orderBy(desc(studentModificationHistory.createdAt))
+    .limit(limit);
 }
 
-export async function updateRedemptionStatus(redemptionId: number, status: string, adminNote?: string) {
+// ==================== Gacha System Functions ====================
+
+// Badge queries
+export async function getAllBadges() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(badges).orderBy(badges.id);
+}
+
+export async function getBadgeById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(badges).where(eq(badges.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getBadgesByRarity(rarity: "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY" | "MYTHICAL" | "ONE_ABOVE_ALL") {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(badges).where(eq(badges.badgeRarity, rarity));
+}
+
+// Student keys queries
+export async function getStudentKeys(studentId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(studentKeys).where(eq(studentKeys.studentId, studentId));
+}
+
+export async function getStudentKeyByType(studentId: number, keyType: "BRONZE" | "SILVER" | "GOLD") {
+  const db = await getDb();
+  if (!db) return undefined;
+  const { and } = await import("drizzle-orm");
+  const result = await db.select().from(studentKeys)
+    .where(and(
+      eq(studentKeys.studentId, studentId),
+      eq(studentKeys.keyType, keyType)
+    ))
+    .limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateStudentKeyQuantity(studentId: number, keyType: "BRONZE" | "SILVER" | "GOLD", quantity: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-
-  const noteClause = adminNote ? `, adminNote = '${adminNote}'` : '';
   
-  await db.execute(`
-    UPDATE rewardRedemptions 
-    SET status = '${status}', 
-        updatedAt = '${new Date().toISOString()}'
-        ${noteClause}
-    WHERE id = ${redemptionId}
-  `);
+  const existing = await getStudentKeyByType(studentId, keyType);
+  if (existing) {
+    await db.update(studentKeys)
+      .set({ quantity })
+      .where(eq(studentKeys.id, existing.id));
+  } else {
+    await db.insert(studentKeys).values({
+      studentId,
+      keyType: keyType as any,
+      quantity,
+    });
+  }
 }
 
-export async function getRedemptionById(redemptionId: number) {
+export async function getStudentKeyByTypeAndQuality(
+  studentId: number,
+  keyType: "BRONZE" | "SILVER" | "GOLD",
+  quality: "STANDARD" | "GOLD" | "ASTRAL" | "RAINBOW"
+) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const { and } = await import("drizzle-orm");
+  const result = await db.select().from(studentKeys)
+    .where(and(
+      eq(studentKeys.studentId, studentId),
+      eq(studentKeys.keyType, keyType),
+      eq(studentKeys.keyQuality, quality)
+    ))
+    .limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateStudentKeyQuantityByQuality(
+  studentId: number,
+  keyType: "BRONZE" | "SILVER" | "GOLD",
+  quality: "STANDARD" | "GOLD" | "ASTRAL" | "RAINBOW",
+  quantity: number
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await getStudentKeyByTypeAndQuality(studentId, keyType, quality);
+  if (existing) {
+    await db.update(studentKeys)
+      .set({ quantity })
+      .where(eq(studentKeys.id, existing.id));
+  } else {
+    await db.insert(studentKeys).values({
+      studentId,
+      keyType: keyType as any,
+      keyQuality: quality as any,
+      quantity,
+    });
+  }
+}
+
+export async function addStudentKey(
+  studentId: number,
+  keyType: "BRONZE" | "SILVER" | "GOLD",
+  quality: "STANDARD" | "GOLD" | "ASTRAL" | "RAINBOW"
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await getStudentKeyByTypeAndQuality(studentId, keyType, quality);
+  if (existing) {
+    await db.update(studentKeys)
+      .set({ quantity: existing.quantity + 1 })
+      .where(eq(studentKeys.id, existing.id));
+  } else {
+    await db.insert(studentKeys).values({
+      studentId,
+      keyType: keyType as any,
+      keyQuality: quality as any,
+      quantity: 1,
+    });
+  }
+}
+
+// Student badges queries
+export async function getStudentBadges(studentId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db.select({
+    id: studentBadges.id,
+    badgeId: studentBadges.badgeId,
+    quality: studentBadges.badgeQuality,
+    quantity: studentBadges.quantity,
+    obtainedAt: studentBadges.obtainedAt,
+    badgeName: badges.name,
+    badgeDescription: badges.description,
+    badgeRarity: badges.badgeRarity,
+    badgeImageUrl: badges.imageUrl,
+  })
+  .from(studentBadges)
+  .leftJoin(badges, eq(studentBadges.badgeId, badges.id))
+  .where(eq(studentBadges.studentId, studentId))
+  .orderBy(desc(studentBadges.obtainedAt));
+  
+  return result;
+}
+
+export async function addStudentBadge(studentId: number, badgeId: number, quality: "STANDARD" | "GOLD" | "RAINBOW" | "ASTRAL" = "STANDARD") {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Check if student already has this badge with the same quality
+  const { and } = await import("drizzle-orm");
+  const existing = await db.select().from(studentBadges)
+    .where(and(
+      eq(studentBadges.studentId, studentId),
+      eq(studentBadges.badgeId, badgeId),
+      eq(studentBadges.badgeQuality, quality)
+    ))
+    .limit(1);
+  
+  if (existing.length > 0) {
+    // Increment quantity
+    await db.update(studentBadges)
+      .set({ quantity: existing[0].quantity + 1 })
+      .where(eq(studentBadges.id, existing[0].id));
+  } else {
+    // Add new badge with quality
+    await db.insert(studentBadges).values({
+      studentId,
+      badgeId,
+      badgeQuality: quality,
+      quantity: 1,
+    });
+  }
+}
+
+// Get student badge by quality
+export async function getStudentBadgeByQuality(studentId: number, badgeId: number, quality: "STANDARD" | "GOLD" | "RAINBOW" | "ASTRAL") {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { and } = await import("drizzle-orm");
+  const result = await db.select().from(studentBadges)
+    .where(and(
+      eq(studentBadges.studentId, studentId),
+      eq(studentBadges.badgeId, badgeId),
+      eq(studentBadges.badgeQuality, quality)
+    ))
+    .limit(1);
+  
+  return result.length > 0 ? result[0] : null;
+}
+
+// Update student badge quantity
+export async function updateStudentBadgeQuantity(studentId: number, badgeId: number, quality: "STANDARD" | "GOLD" | "RAINBOW" | "ASTRAL", newQuantity: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { and } = await import("drizzle-orm");
+  
+  if (newQuantity <= 0) {
+    // Delete the badge if quantity is 0 or less
+    await db.delete(studentBadges)
+      .where(and(
+        eq(studentBadges.studentId, studentId),
+        eq(studentBadges.badgeId, badgeId),
+        eq(studentBadges.badgeQuality, quality)
+      ));
+  } else {
+    // Update quantity
+    await db.update(studentBadges)
+      .set({ quantity: newQuantity })
+      .where(and(
+        eq(studentBadges.studentId, studentId),
+        eq(studentBadges.badgeId, badgeId),
+        eq(studentBadges.badgeQuality, quality)
+      ));
+  }
+}
+
+// Gacha history
+export async function addGachaHistory(record: InsertGachaHistory) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return await db.insert(gachaHistory).values(record);
+}
+
+export async function getGachaHistory(studentId: number, limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  const results = await db.select({
+    id: gachaHistory.id,
+    studentId: gachaHistory.studentId,
+    keyType: gachaHistory.keyType,
+    keyQuality: gachaHistory.keyQuality,
+    badgeId: gachaHistory.badgeId,
+    rarity: gachaHistory.badgeRarity,
+    pullCount: gachaHistory.pullCount,
+    createdAt: gachaHistory.createdAt,
+    badge: badges,
+  })
+    .from(gachaHistory)
+    .leftJoin(badges, eq(gachaHistory.badgeId, badges.id))
+    .where(eq(gachaHistory.studentId, studentId))
+    .orderBy(desc(gachaHistory.createdAt))
+    .limit(limit);
+  return results;
+}
+
+// Student fragments
+export async function getStudentFragments(studentId: number) {
+  const db = await getDb();
+  if (!db) return 0;
+  const result = await db.select().from(studentFragments)
+    .where(eq(studentFragments.studentId, studentId))
+    .limit(1);
+  return result.length > 0 ? result[0].fragmentCount : 0;
+}
+
+export async function updateStudentFragments(studentId: number, fragmentCount: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await db.select().from(studentFragments)
+    .where(eq(studentFragments.studentId, studentId))
+    .limit(1);
+  
+  if (existing.length > 0) {
+    await db.update(studentFragments)
+      .set({ fragmentCount })
+      .where(eq(studentFragments.id, existing[0].id));
+  } else {
+    await db.insert(studentFragments).values({
+      studentId,
+      fragmentCount,
+    });
+  }
+}
+
+// Get student badge collection status (for badge encyclopedia)
+export async function getStudentBadgeCollection(studentId: number) {
+  const db = await getDb();
+  if (!db) return { badges: [], stats: { total: 0, collected: 0, percentage: 0 } };
+  
+  // Get all badges
+  const allBadges = await db.select().from(badges).orderBy(badges.badgeRarity, badges.id);
+  
+  // Get student's collected badges
+  const collectedBadges = await db.select({
+    badgeId: studentBadges.badgeId,
+    quality: studentBadges.badgeQuality,
+    quantity: studentBadges.quantity,
+    obtainedAt: studentBadges.obtainedAt,
+  }).from(studentBadges).where(eq(studentBadges.studentId, studentId));
+  
+  // Create a map for quick lookup
+  const collectedMap = new Map(collectedBadges.map(b => [b.badgeId, b]));
+  
+  // Combine data
+  const badgeCollection = allBadges.map(badge => ({
+    ...badge,
+    collected: collectedMap.has(badge.id),
+    quantity: collectedMap.get(badge.id)?.quantity || 0,
+    obtainedAt: collectedMap.get(badge.id)?.obtainedAt || null,
+  }));
+  
+  // Calculate stats
+  const total = allBadges.length;
+  const collected = collectedBadges.length;
+  const percentage = total > 0 ? Math.round((collected / total) * 100) : 0;
+  
+  return {
+    badges: badgeCollection,
+    stats: { total, collected, percentage },
+  };
+}
+
+// Leaderboard queries
+export async function getPointsLeaderboard() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Get all students ordered by current points (descending)
+  const leaderboard = await db.select({
+    id: students.id,
+    studentNumber: students.studentNumber,
+    name: students.name,
+    currentPoints: students.currentPoints,
+  }).from(students).orderBy(desc(students.currentPoints));
+  
+  return leaderboard;
+}
+
+export async function getBadgeCollectionLeaderboard() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Count unique badges for each student
+  const leaderboard = await db.select({
+    studentId: studentBadges.studentId,
+    badgeCount: sql<number>`COUNT(DISTINCT ${studentBadges.badgeId})`,
+  }).from(studentBadges)
+    .groupBy(studentBadges.studentId)
+    .orderBy(desc(sql`COUNT(DISTINCT ${studentBadges.badgeId})`));
+  
+  // Get student info for each entry
+  const studentIds = leaderboard.map(entry => entry.studentId);
+  if (studentIds.length === 0) return [];
+  
+  const studentsInfo = await db.select({
+    id: students.id,
+    studentNumber: students.studentNumber,
+    name: students.name,
+  }).from(students).where(sql`${students.id} IN (${sql.join(studentIds.map(id => sql`${id}`), sql`, `)})`);
+  
+  const studentMap = new Map(studentsInfo.map(s => [s.id, s]));
+  
+  return leaderboard.map(entry => ({
+    id: entry.studentId,
+    studentNumber: studentMap.get(entry.studentId)?.studentNumber || '',
+    name: studentMap.get(entry.studentId)?.name || '',
+    badgeCount: entry.badgeCount,
+  }));
+}
+
+export async function getRareBadgeLeaderboard() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Define rare badge rarities (EPIC and above)
+  const rareBadgeRarities = ['EPIC', 'LEGENDARY', 'MYTHICAL', 'ONE_ABOVE_ALL'];
+  
+  // Get rare badges
+  const rareBadges = await db.select({
+    id: badges.id,
+  }).from(badges).where(sql`${badges.badgeRarity} IN (${sql.join(rareBadgeRarities.map(r => sql`${r}`), sql`, `)})`);
+  
+  const rareBadgeIds = rareBadges.map(b => b.id);
+  
+  if (rareBadgeIds.length === 0) return [];
+  
+  // Count rare badges for each student
+  const leaderboard = await db.select({
+    studentId: studentBadges.studentId,
+    rareBadgeCount: sql<number>`COUNT(DISTINCT ${studentBadges.badgeId})`,
+  }).from(studentBadges)
+    .where(sql`${studentBadges.badgeId} IN (${sql.join(rareBadgeIds.map(id => sql`${id}`), sql`, `)})`)
+    .groupBy(studentBadges.studentId)
+    .orderBy(desc(sql`COUNT(DISTINCT ${studentBadges.badgeId})`));
+  
+  // Get student info for each entry
+  const studentIds = leaderboard.map(entry => entry.studentId);
+  if (studentIds.length === 0) return [];
+  
+  const studentsInfo = await db.select({
+    id: students.id,
+    studentNumber: students.studentNumber,
+    name: students.name,
+  }).from(students).where(sql`${students.id} IN (${sql.join(studentIds.map(id => sql`${id}`), sql`, `)})`);
+  
+  const studentMap = new Map(studentsInfo.map(s => [s.id, s]));
+  
+  return leaderboard.map(entry => ({
+    id: entry.studentId,
+    studentNumber: studentMap.get(entry.studentId)?.studentNumber || '',
+    name: studentMap.get(entry.studentId)?.name || '',
+    rareBadgeCount: entry.rareBadgeCount,
+  }));
+}
+
+// Admin functions
+export async function resetAllStudentBadges() {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  
+  // Delete all student badge records
+  await db.delete(studentBadges);
+  
+  return { success: true };
+}
+
+export async function updateBadgeImage(badgeId: number, imageUrl: string) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  
+  // Update badge image URL
+  await db.update(badges)
+    .set({ imageUrl })
+    .where(eq(badges.id, badgeId));
+  
+  return { success: true };
+}
+
+export async function getAllBadgesWithImages() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Get all badges with their image URLs
+  const allBadges = await db.select({
+    id: badges.id,
+    name: badges.name,
+    series: badges.series,
+    rarity: badges.badgeRarity,
+    imageUrl: badges.imageUrl,
+  }).from(badges).orderBy(badges.series, badges.badgeRarity);
+  
+  return allBadges;
+}
+
+// ============= Announcement Functions =============
+
+/**
+ * Create a new announcement for rare badge pulls
+ */
+export async function createAnnouncement(announcement: InsertAnnouncement) {
   const db = await getDb();
   if (!db) return null;
-
-  const result = await db.execute(`
-    SELECT 
-      rr.*,
-      s.name as studentName,
-      s.studentNumber,
-      r.name as rewardName,
-      r.tier as rewardTier,
-      r.description as rewardDescription,
-      r.requiredGoldenKeys
-    FROM rewardRedemptions rr
-    JOIN students s ON rr.studentId = s.id
-    JOIN rewards r ON rr.rewardId = r.id
-    WHERE rr.id = ${redemptionId}
-  `);
-
-  const rows = ((result[0] || []) as unknown) as any[];
-  return rows.length > 0 ? rows[0] : null;
+  
+  await db.insert(announcements).values(announcement);
+  return true;
 }
 
-// Achievement leaderboard functions
-export async function getAchievementLeaderboard() {
+/**
+ * Get recent announcements (default: last 50)
+ */
+export async function getRecentAnnouncements(limit = 50) {
   const db = await getDb();
   if (!db) return [];
-
-  const result = await db.execute(`
-    SELECT 
-      s.id,
-      s.name,
-      s.studentNumber,
-      COUNT(CASE WHEN sa.completed = 1 THEN 1 END) as completedCount,
-      COUNT(sa.id) as totalAchievements,
-      ROUND(COUNT(CASE WHEN sa.completed = 1 THEN 1 END) * 100.0 / NULLIF(COUNT(sa.id), 0), 2) as completionRate
-    FROM students s
-    LEFT JOIN studentAchievements sa ON s.id = sa.studentId
-    GROUP BY s.id, s.name, s.studentNumber
-    ORDER BY completedCount DESC, completionRate DESC
-  `);
-
-  return ((result[0] || []) as unknown) as any[];
+  
+  const result = await db
+    .select()
+    .from(announcements)
+    .orderBy(desc(announcements.createdAt))
+    .limit(limit);
+  
+  return result;
 }
 
-export async function getStudentRecentAchievements(studentId: number, limit: number = 5) {
+/**
+ * Get total announcement count
+ */
+export async function getAnnouncementCount() {
   const db = await getDb();
-  if (!db) return [];
-
-  const result = await db.execute(`
-    SELECT 
-      a.id,
-      a.name,
-      a.description,
-      a.category,
-      a.rewardLevel,
-      sa.completedAt
-    FROM studentAchievements sa
-    JOIN achievements a ON sa.achievementId = a.id
-    WHERE sa.studentId = ${studentId} AND sa.completed = 1
-    ORDER BY sa.completedAt DESC
-    LIMIT ${limit}
-  `);
-
-  return ((result[0] || []) as unknown) as any[];
+  if (!db) return 0;
+  
+  const result = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(announcements);
+  
+  return result[0]?.count || 0;
 }
 
-
-// Student activity log function
-export async function getStudentActivityLog(studentId: number) {
-  const db = await getDb();
-  if (!db) return [];
-
-  // Get all activities and combine them
-  const activities = [];
-
-  // 1. Points history (兌換積分)
-  const pointsResult = await db.execute(`
-    SELECT 
-      'points' as type,
-      id,
-      points as amount,
-      reason,
-      createdAt as timestamp
-    FROM pointsHistory
-    WHERE studentId = ${studentId}
-    ORDER BY createdAt DESC
-    LIMIT 50
-  `);
-  const pointsActivities = ((pointsResult[0] || []) as unknown) as any[];
-  activities.push(...pointsActivities.map((a: any) => ({
-    ...a,
-    description: a.amount > 0 ? `獲得 ${a.amount} 積分` : `使用 ${Math.abs(a.amount)} 積分`,
-    details: a.reason || ''
-  })));
-
-  // 2. Key purchases (兌換鑰匙)
-  const keysResult = await db.execute(`
-    SELECT 
-      'key' as type,
-      id,
-      keyQuality as quality,
-      quantity,
-      totalCost,
-      createdAt as timestamp
-    FROM studentKeys
-    WHERE studentId = ${studentId}
-    ORDER BY createdAt DESC
-    LIMIT 50
-  `);
-  const keysActivities = ((keysResult[0] || []) as unknown) as any[];
-  activities.push(...keysActivities.map((a: any) => ({
-    ...a,
-    description: `兌換 ${a.quantity} 個${a.quality}鑰匙`,
-    details: `花費 ${a.totalCost} 積分`
-  })));
-
-  // 3. Gacha history (抽獎記錄)
-  const gachaResult = await db.execute(`
-    SELECT 
-      gh.id,
-      'gacha' as type,
-      gh.keyType,
-      b.name as badgeName,
-      b.badgeRarity as rarity,
-      b.badgeQuality as quality,
-      gh.createdAt as timestamp
-    FROM gachaHistory gh
-    LEFT JOIN badges b ON gh.badgeId = b.id
-    WHERE gh.studentId = ${studentId}
-    ORDER BY gh.createdAt DESC
-    LIMIT 50
-  `);
-  const gachaActivities = ((gachaResult[0] || []) as unknown) as any[];
-  activities.push(...gachaActivities.map((a: any) => ({
-    ...a,
-    description: `使用${a.keyType}抽獎`,
-    details: a.badgeName ? `獲得 ${a.badgeName} (${a.rarity}, ${a.quality})` : '未獲得徽章'
-  })));
-
-  // 4. Achievement completion (完成成就)
-  const achievementsResult = await db.execute(`
-    SELECT 
-      sa.id,
-      'achievement' as type,
-      a.name as achievementName,
-      a.category,
-      a.rewardLevel,
-      sa.completedAt as timestamp
-    FROM studentAchievements sa
-    JOIN achievements a ON sa.achievementId = a.id
-    WHERE sa.studentId = ${studentId} AND sa.completed = 1
-    ORDER BY sa.completedAt DESC
-    LIMIT 50
-  `);
-  const achievementActivities = ((achievementsResult[0] || []) as unknown) as any[];
-  activities.push(...achievementActivities.map((a: any) => ({
-    ...a,
-    description: `完成成就：${a.achievementName}`,
-    details: `類別：${a.category}，獎勵等級：Level ${a.rewardLevel}`
-  })));
-
-  // Sort all activities by timestamp
-  activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-
-  return activities.slice(0, 100); // Return最多100條記錄
+/**
+ * Check if a badge pull should trigger an announcement
+ * Triggers on:
+ * - Gold quality badges (any rarity)
+ * - Rainbow/Astral quality badges (any rarity)
+ * - Legendary+ rarity badges (any quality)
+ */
+export function shouldCreateAnnouncement(
+  rarity: "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY" | "MYTHICAL" | "ONE_ABOVE_ALL",
+  quality: "STANDARD" | "GOLD" | "RAINBOW" | "ASTRAL"
+): boolean {
+  // Gold, Rainbow, or Astral quality always triggers
+  if (quality === "GOLD" || quality === "RAINBOW" || quality === "ASTRAL") {
+    return true;
+  }
+  
+  // Legendary or higher rarity always triggers
+  if (rarity === "LEGENDARY" || rarity === "MYTHICAL" || rarity === "ONE_ABOVE_ALL") {
+    return true;
+  }
+  
+  return false;
 }
