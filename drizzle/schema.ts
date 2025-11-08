@@ -106,6 +106,14 @@ export const badgeRarityEnum = mysqlEnum("badgeRarity", [
 // Key type enum
 export const keyTypeEnum = mysqlEnum("keyType", ["BRONZE", "SILVER", "GOLD"]);
 
+// Key quality enum
+export const keyQualityEnum = mysqlEnum("keyQuality", [
+  "STANDARD",
+  "GOLD",
+  "ASTRAL",
+  "RAINBOW"
+]);
+
 // Badges table - defines all available badges
 export const badges = mysqlTable("badges", {
   id: int("id").autoincrement().primaryKey(),
@@ -148,6 +156,7 @@ export const studentKeys = mysqlTable("studentKeys", {
   id: int("id").autoincrement().primaryKey(),
   studentId: int("studentId").notNull(),
   keyType: keyTypeEnum.notNull(),
+  quality: keyQualityEnum.default("STANDARD").notNull(),
   quantity: int("quantity").default(0).notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

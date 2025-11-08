@@ -461,15 +461,34 @@ export const appRouter = router({
           student.totalSpent + totalCost
         );
         
-        // Add keys to student
-        const currentKey = await db.getStudentKeyByType(studentId, keyType);
-        const newQuantity = (currentKey?.quantity || 0) + quantity;
-        await db.updateStudentKeyQuantity(studentId, keyType, newQuantity);
+        // Determine key quality for each purchased key (Lucky Mutation for keys)
+        const keyQualities: ("STANDARD" | "GOLD" | "ASTRAL" | "RAINBOW")[] = [];
+        for (let i = 0; i < quantity; i++) {
+          keyQualities.push(determineKeyQuality());
+        }
+        
+        // Count keys by quality
+        const qualityCounts = {
+          STANDARD: keyQualities.filter(q => q === "STANDARD").length,
+          GOLD: keyQualities.filter(q => q === "GOLD").length,
+          ASTRAL: keyQualities.filter(q => q === "ASTRAL").length,
+          RAINBOW: keyQualities.filter(q => q === "RAINBOW").length,
+        };
+        
+        // Add keys to student by quality
+        for (const [quality, count] of Object.entries(qualityCounts)) {
+          if (count > 0) {
+            const currentKey = await db.getStudentKeyByTypeAndQuality(studentId, keyType, quality as "STANDARD" | "GOLD" | "ASTRAL" | "RAINBOW");
+            const newQuantity = (currentKey?.quantity || 0) + count;
+            await db.updateStudentKeyQuantityByQuality(studentId, keyType, quality as "STANDARD" | "GOLD" | "ASTRAL" | "RAINBOW", newQuantity);
+          }
+        }
         
         return {
           success: true,
           newPoints: student.currentPoints - totalCost,
-          newKeyQuantity: newQuantity,
+          keyQualities,
+          qualityCounts,
         };
       }),
 
@@ -478,21 +497,42 @@ export const appRouter = router({
       .input(z.object({
         studentId: z.number(),
         keyType: z.enum(["BRONZE", "SILVER", "GOLD"]),
+        keyQuality: z.enum(["STANDARD", "GOLD", "ASTRAL", "RAINBOW"]).optional(),
       }))
       .mutation(async ({ input }) => {
-        const { studentId, keyType } = input;
+        const { studentId, keyType, keyQuality = "STANDARD" } = input;
         
-        // Check if student has the key
-        const currentKey = await db.getStudentKeyByType(studentId, keyType);
+        // Check if student has the key with specified quality
+        const currentKey = await db.getStudentKeyByTypeAndQuality(studentId, keyType, keyQuality);
         if (!currentKey || currentKey.quantity < 1) {
           throw new TRPCError({ code: 'BAD_REQUEST', message: '鑰匙不足' });
         }
         
         // Deduct key
-        await db.updateStudentKeyQuantity(studentId, keyType, currentKey.quantity - 1);
+        await db.updateStudentKeyQuantityByQuality(studentId, keyType, keyQuality, currentKey.quantity - 1);
         
-        // Determine rarity based on probability
-        const rarity = determineRarity(keyType);
+        // Determine rarity based on probability and key quality
+        let rarity = determineRarity(keyType);
+        
+        // Apply key quality effects
+        if (keyQuality === "GOLD") {
+          // Gold key: upgrade rarity by one tier
+          rarity = upgradeRarity(rarity);
+        } else if (keyQuality === "ASTRAL") {
+          // Astral key: minimum EPIC rarity
+          const rarityTiers = ["COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHICAL", "ONE_ABOVE_ALL"] as const;
+          const currentTier = rarityTiers.indexOf(rarity);
+          if (currentTier < 3) {
+            rarity = "EPIC";
+          }
+        } else if (keyQuality === "RAINBOW") {
+          // Rainbow key: minimum LEGENDARY rarity
+          const rarityTiers = ["COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHICAL", "ONE_ABOVE_ALL"] as const;
+          const currentTier = rarityTiers.indexOf(rarity);
+          if (currentTier < 4) {
+            rarity = "LEGENDARY";
+          }
+        }
         
         // Get a random badge of that rarity
         const badgesOfRarity = await db.getBadgesByRarity(rarity);
@@ -503,10 +543,21 @@ export const appRouter = router({
         const randomBadge = badgesOfRarity[Math.floor(Math.random() * badgesOfRarity.length)];
         
         // Determine badge quality (Lucky Mutation)
-        const quality = determineQuality();
+        let badgeQuality: "STANDARD" | "GOLD" | "ASTRAL" | "RAINBOW" = determineQuality();
+        
+        // Apply key quality effects on badge quality
+        if (keyQuality === "ASTRAL") {
+          // Astral key: guaranteed Gold or Astral badge
+          if (badgeQuality === "STANDARD") {
+            badgeQuality = Math.random() < 0.5 ? "GOLD" : "ASTRAL";
+          }
+        } else if (keyQuality === "RAINBOW") {
+          // Rainbow key: guaranteed Rainbow badge
+          badgeQuality = "RAINBOW";
+        }
         
         // Add badge to student with quality
-        await db.addStudentBadge(studentId, randomBadge.id, quality);
+        await db.addStudentBadge(studentId, randomBadge.id, badgeQuality);
         
         // Record gacha history
         await db.addGachaHistory({
@@ -521,7 +572,8 @@ export const appRouter = router({
           success: true,
           badge: randomBadge,
           rarity,
-          quality,
+          quality: badgeQuality,
+          keyQuality,
         };
       }),
 
@@ -742,4 +794,43 @@ function determineQuality(): "STANDARD" | "GOLD" | "ASTRAL" {
   }
   // 94.9% chance for STANDARD
   return "STANDARD";
+}
+
+// Helper function to determine key quality (Lucky Mutation for keys)
+function determineKeyQuality(): "STANDARD" | "GOLD" | "ASTRAL" | "RAINBOW" {
+  const random = Math.random();
+  
+  // 0.05% chance for RAINBOW (ultra rare)
+  if (random < 0.0005) {
+    return "RAINBOW";
+  }
+  // 0.1% chance for ASTRAL
+  if (random < 0.0015) {
+    return "ASTRAL";
+  }
+  // 2% chance for GOLD
+  if (random < 0.0215) {
+    return "GOLD";
+  }
+  // 97.85% chance for STANDARD
+  return "STANDARD";
+}
+
+// Helper function to upgrade rarity by one tier
+function upgradeRarity(rarity: "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY" | "MYTHICAL" | "ONE_ABOVE_ALL"): "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY" | "MYTHICAL" | "ONE_ABOVE_ALL" {
+  const rarityTiers: ("COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY" | "MYTHICAL" | "ONE_ABOVE_ALL")[] = [
+    "COMMON",
+    "UNCOMMON",
+    "RARE",
+    "EPIC",
+    "LEGENDARY",
+    "MYTHICAL",
+    "ONE_ABOVE_ALL"
+  ];
+  
+  const currentTier = rarityTiers.indexOf(rarity);
+  if (currentTier < rarityTiers.length - 1) {
+    return rarityTiers[currentTier + 1];
+  }
+  return rarity; // Already at max tier
 }

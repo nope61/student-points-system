@@ -297,6 +297,48 @@ export async function updateStudentKeyQuantity(studentId: number, keyType: "BRON
   }
 }
 
+export async function getStudentKeyByTypeAndQuality(
+  studentId: number,
+  keyType: "BRONZE" | "SILVER" | "GOLD",
+  quality: "STANDARD" | "GOLD" | "ASTRAL" | "RAINBOW"
+) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const { and } = await import("drizzle-orm");
+  const result = await db.select().from(studentKeys)
+    .where(and(
+      eq(studentKeys.studentId, studentId),
+      eq(studentKeys.keyType, keyType),
+      eq(studentKeys.quality, quality)
+    ))
+    .limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateStudentKeyQuantityByQuality(
+  studentId: number,
+  keyType: "BRONZE" | "SILVER" | "GOLD",
+  quality: "STANDARD" | "GOLD" | "ASTRAL" | "RAINBOW",
+  quantity: number
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await getStudentKeyByTypeAndQuality(studentId, keyType, quality);
+  if (existing) {
+    await db.update(studentKeys)
+      .set({ quantity, updatedAt: new Date() })
+      .where(eq(studentKeys.id, existing.id));
+  } else {
+    await db.insert(studentKeys).values({
+      studentId,
+      keyType: keyType as any,
+      quality: quality as any,
+      quantity,
+    });
+  }
+}
+
 // Student badges queries
 export async function getStudentBadges(studentId: number) {
   const db = await getDb();
