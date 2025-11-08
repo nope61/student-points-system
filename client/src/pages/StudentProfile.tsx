@@ -339,6 +339,18 @@ export default function StudentProfile() {
                   鑰匙合成
                 </Button>
               </Link>
+              <Link href={`/student/${studentId}/achievements`}>
+                <Button variant="secondary" size="sm" className="gap-1">
+                  <Award className="w-4 h-4" />
+                  我的成就
+                </Button>
+              </Link>
+              <Link href={`/student/${studentId}/rewards`}>
+                <Button variant="secondary" size="sm" className="gap-1">
+                  <Trophy className="w-4 h-4" />
+                  獎品兌換
+                </Button>
+              </Link>
             </div>
           </CardContent>
         </Card>

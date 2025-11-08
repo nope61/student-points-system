@@ -878,6 +878,70 @@ export const appRouter = router({
         return await db.getAllBadgesWithImages();
       }),
   }),
+
+  achievements: router({
+    getStudentAchievements: publicProcedure
+      .input(z.object({ studentId: z.number() }))
+      .query(async ({ input }) => {
+        const results = await db.execute(`
+          SELECT 
+            a.id,
+            a.name,
+            a.description,
+            a.category,
+            a.conditionValue as targetValue,
+            a.rewardType,
+            a.rewardAmount,
+            COALESCE(sa.progress, 0) as currentProgress,
+            COALESCE(sa.completed, 0) as isCompleted
+          FROM achievements a
+          LEFT JOIN studentAchievements sa ON a.id = sa.achievementId AND sa.studentId = ${input.studentId}
+          ORDER BY a.category, a.id
+        `);
+        return results;
+      }),
+  }),
+
+  rewards: router({
+    getAllRewards: publicProcedure.query(async () => {
+      const results = await db.execute(`SELECT * FROM rewards WHERE stock > 0 ORDER BY tier, cost`);
+      return results;
+    }),
+
+    getRedemptionHistory: publicProcedure
+      .input(z.object({ studentId: z.number() }))
+      .query(async ({ input }) => {
+        const results = await db.execute(`
+          SELECT rr.*, r.name as rewardName
+          FROM rewardRedemptions rr
+          JOIN rewards r ON rr.rewardId = r.id
+          WHERE rr.studentId = ${input.studentId}
+          ORDER BY rr.createdAt DESC
+        `);
+        return results;
+      }),
+
+    redeemReward: publicProcedure
+      .input(z.object({ studentId: z.number(), rewardId: z.number() }))
+      .mutation(async ({ input }) => {
+        const student = await db.getStudentById(input.studentId);
+        if (!student) throw new TRPCError({ code: 'NOT_FOUND', message: '學生不存在' });
+
+        const reward = (await db.execute(`SELECT * FROM rewards WHERE id = ${input.rewardId}`))[0];
+        if (!reward) throw new TRPCError({ code: 'NOT_FOUND', message: '獎品不存在' });
+        if (reward.stock <= 0) throw new TRPCError({ code: 'BAD_REQUEST', message: '獎品已售罄' });
+        if (student.goldenKeys < reward.cost) throw new TRPCError({ code: 'BAD_REQUEST', message: '金鑰匙不足' });
+
+        await db.execute(`UPDATE students SET goldenKeys = goldenKeys - ${reward.cost} WHERE id = ${input.studentId}`);
+        await db.execute(`UPDATE rewards SET stock = stock - 1 WHERE id = ${input.rewardId}`);
+        await db.execute(`
+          INSERT INTO rewardRedemptions (studentId, rewardId, status, createdAt)
+          VALUES (${input.studentId}, ${input.rewardId}, 'PENDING', NOW())
+        `);
+
+        return { success: true };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

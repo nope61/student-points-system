@@ -14,6 +14,8 @@ import BadgeEncyclopedia from "@/pages/BadgeEncyclopedia";
 import Leaderboard from "@/pages/Leaderboard";
 import BadgeCrafting from "@/pages/BadgeCrafting";
 import KeyCrafting from "@/pages/KeyCrafting";
+import AchievementsPage from "@/pages/AchievementsPage";
+import RewardsPage from "@/pages/RewardsPage";
 import AdminSettings from "./pages/AdminSettings";
 import BadgeImageManagement from "./pages/BadgeImageManagement";
 import Students from "./pages/Students";
@@ -40,6 +42,8 @@ function Router() {
       <Route path="/student/:studentId/leaderboard" component={Leaderboard} />
       <Route path="/student/:studentId/badge-crafting" component={BadgeCrafting} />
       <Route path="/student/:studentId/key-crafting" component={KeyCrafting} />
+      <Route path="/student/:id/achievements" component={AchievementsPage} />
+      <Route path="/student/:id/rewards" component={RewardsPage} />
       <Route path="/admin/settings" component={AdminSettings} />
       <Route path="/admin/badge-images" component={BadgeImageManagement} />
       <Route path="/404" component={NotFound} />

@@ -297,3 +297,11 @@
   - [x] 測試彩虹/星塵品級徽章公告
   - [x] 測試傳說以上稀有度徽章公告
   - [x] 測試公告顯示和滾動效果
+
+## 整合成就系統到概譽徵章頁面
+- [x] 在StudentProfile的概譽徵章系統區域添加「我的成就」按鈕
+- [x] 在StudentProfile的概譽徵章系統區域添加「獎品兌換」按鈕
+- [x] 創建AchievementsPage和RewardsPage
+- [x] 在App.tsx中添加路由
+- [x] 在routers.ts中添加achievements和rewards API
+- [ ] 修復TypeScript錯誤並測試完整流程
