@@ -295,10 +295,12 @@ export default function GachaPage() {
                       )}
                       {keyType === "GOLD" && (
                         <ul className="space-y-1 text-xs">
-                          <li>• 保底稀有或以上</li>
                           <li>• 非凡: 50%</li>
                           <li>• 稀有: 30%</li>
-                          <li>• 史詩以上: 20%</li>
+                          <li>• 史詩: 15%</li>
+                          <li>• 傳說: 4%</li>
+                          <li>• 神話: 0.8%</li>
+                          <li>• 至高無上: 0.2%</li>
                         </ul>
                       )}
                     </div>
