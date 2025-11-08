@@ -336,6 +336,80 @@ export default function StudentProfile() {
           </CardContent>
         </Card>
 
+        {/* 鑰匙使用統計 */}
+        {gachaRecords && gachaRecords.length > 0 && (
+          <Card className="mb-6 border-2 border-purple-300">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Key className="w-5 h-5" />
+                鑰匙使用統計
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-4 shadow-sm">
+                  <p className="text-sm text-muted-foreground mb-1">金色鑰匙</p>
+                  <p className="text-2xl font-bold text-yellow-600">
+                    {gachaRecords.filter((r: any) => r.keyQuality === "GOLD").length}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">使用次數</p>
+                </div>
+                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-4 shadow-sm">
+                  <p className="text-sm text-muted-foreground mb-1">星塵鑰匙</p>
+                  <p className="text-2xl font-bold text-purple-600">
+                    {gachaRecords.filter((r: any) => r.keyQuality === "ASTRAL").length}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">使用次數</p>
+                </div>
+                <div className="bg-gradient-to-br from-pink-50 to-pink-100 rounded-lg p-4 shadow-sm">
+                  <p className="text-sm text-muted-foreground mb-1">彩虹鑰匙</p>
+                  <p className="text-2xl font-bold text-pink-600">
+                    {gachaRecords.filter((r: any) => r.keyQuality === "RAINBOW").length}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">使用次數</p>
+                </div>
+                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-4 shadow-sm">
+                  <p className="text-sm text-muted-foreground mb-1">變異率</p>
+                  <p className="text-2xl font-bold text-blue-600">
+                    {gachaRecords.length > 0
+                      ? Math.round(
+                          (gachaRecords.filter((r: any) => r.keyQuality && r.keyQuality !== "STANDARD").length /
+                            gachaRecords.length) *
+                            100
+                        )
+                      : 0}%
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">獲得變異鑰匙</p>
+                </div>
+              </div>
+              <div className="mt-4 p-4 bg-gradient-to-r from-purple-100 to-pink-100 rounded-lg">
+                <p className="text-sm font-medium text-purple-900 mb-2">最稀有徽章</p>
+                {(() => {
+                  const rarityOrder = ["ONE_ABOVE_ALL", "MYTHICAL", "LEGENDARY", "EPIC", "RARE", "UNCOMMON", "COMMON"];
+                  const sortedRecords = [...gachaRecords].sort((a: any, b: any) => {
+                    return rarityOrder.indexOf(a.rarity) - rarityOrder.indexOf(b.rarity);
+                  });
+                  const rarestRecord = sortedRecords[0];
+                  const rarityNames: Record<string, string> = {
+                    COMMON: "普通",
+                    UNCOMMON: "非凡",
+                    RARE: "稀有",
+                    EPIC: "史詩",
+                    LEGENDARY: "傳說",
+                    MYTHICAL: "神話",
+                    ONE_ABOVE_ALL: "至高無上",
+                  };
+                  return (
+                    <p className="text-lg font-bold text-purple-900">
+                      {rarestRecord?.badge?.name || "未知"} ({rarityNames[rarestRecord?.rarity] || rarestRecord?.rarity})
+                    </p>
+                  );
+                })()}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* 積分趨勢圖表 */}
         {chartData.length > 0 && (
           <Card className="mb-6">
@@ -480,6 +554,14 @@ export default function StudentProfile() {
                       SILVER: "銀鑰匙",
                       GOLD: "金鑰匙",
                     };
+                    const keyQualityNames: Record<string, string> = {
+                      STANDARD: "標準",
+                      GOLD: "金色",
+                      ASTRAL: "星塵",
+                      RAINBOW: "彩虹",
+                    };
+                    const keyQuality = record.keyQuality || "STANDARD";
+                    const isSpecialKey = keyQuality !== "STANDARD";
                     return (
                       <div
                         key={record.id}
@@ -489,6 +571,11 @@ export default function StudentProfile() {
                           <p className="font-medium">{rarityNames[record.rarity] || record.rarity}</p>
                           <p className="text-sm text-white/80">
                             使用: {keyTypeNames[record.keyType] || record.keyType}
+                            {isSpecialKey && (
+                              <span className="ml-2 px-2 py-0.5 bg-white/20 rounded text-xs font-bold">
+                                ✨{keyQualityNames[keyQuality]}✨
+                              </span>
+                            )}
                           </p>
                           <p className="text-xs text-white/70">
                             {new Date(record.createdAt).toLocaleString('zh-TW')}

@@ -447,10 +447,23 @@ export async function addGachaHistory(record: InsertGachaHistory) {
 export async function getGachaHistory(studentId: number, limit = 50) {
   const db = await getDb();
   if (!db) return [];
-  return await db.select().from(gachaHistory)
+  const results = await db.select({
+    id: gachaHistory.id,
+    studentId: gachaHistory.studentId,
+    keyType: gachaHistory.keyType,
+    keyQuality: gachaHistory.keyQuality,
+    badgeId: gachaHistory.badgeId,
+    rarity: gachaHistory.rarity,
+    pullCount: gachaHistory.pullCount,
+    createdAt: gachaHistory.createdAt,
+    badge: badges,
+  })
+    .from(gachaHistory)
+    .leftJoin(badges, eq(gachaHistory.badgeId, badges.id))
     .where(eq(gachaHistory.studentId, studentId))
     .orderBy(desc(gachaHistory.createdAt))
     .limit(limit);
+  return results;
 }
 
 // Student fragments

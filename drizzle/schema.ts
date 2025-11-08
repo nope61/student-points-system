@@ -180,6 +180,7 @@ export const gachaHistory = mysqlTable("gachaHistory", {
   id: int("id").autoincrement().primaryKey(),
   studentId: int("studentId").notNull(),
   keyType: keyTypeEnum.notNull(),
+  keyQuality: keyQualityEnum.default("STANDARD").notNull(), // 鑰匙品級
   badgeId: int("badgeId").notNull(),
   rarity: badgeRarityEnum.notNull(),
   pullCount: int("pullCount").default(1).notNull(), // 1 for single, 10 for ten-pull

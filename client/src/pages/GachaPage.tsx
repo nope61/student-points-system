@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
-import { Key, Home, Sparkles, Trophy, Coins, ShoppingCart } from "lucide-react";
+import { Key, Home, Sparkles, Trophy, Coins, ShoppingCart, Info } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
+import KeyQualityInfo from "@/components/KeyQualityInfo";
 import { Link, useLocation, useParams } from "wouter";
 import {
   Dialog,
@@ -49,6 +50,9 @@ export default function GachaPage() {
   const [, navigate] = useLocation();
   const studentId = params.studentId ? parseInt(params.studentId) : null;
   const [selectedKeyType, setSelectedKeyType] = useState<"BRONZE" | "SILVER" | "GOLD" | null>(null);
+  const [selectedKeyQuality, setSelectedKeyQuality] = useState<"STANDARD" | "GOLD" | "ASTRAL" | "RAINBOW">("STANDARD");
+  const [qualityDialogOpen, setQualityDialogOpen] = useState(false);
+  const [infoDialogOpen, setInfoDialogOpen] = useState(false);
   const [pulling, setPulling] = useState(false);
   const [result, setResult] = useState<{ badge: any; rarity: Rarity; quality?: "STANDARD" | "GOLD" | "RAINBOW" | "ASTRAL" } | null>(null);
   const [buyDialogOpen, setBuyDialogOpen] = useState(false);
@@ -109,15 +113,22 @@ export default function GachaPage() {
   const handlePull = (keyType: "BRONZE" | "SILVER" | "GOLD") => {
     if (!studentId) return;
     
-    const key = keys?.find((k) => k.keyType === keyType);
+    setSelectedKeyType(keyType);
+    setQualityDialogOpen(true);
+  };
+  
+  const confirmPull = () => {
+    if (!studentId || !selectedKeyType) return;
+    
+    const key = keys?.find((k) => k.keyType === selectedKeyType && k.quality === selectedKeyQuality);
     if (!key || key.quantity < 1) {
-      toast.error("鑰匙不足，請先購買鑰匙");
+      toast.error("該品級的鑰匙不足");
       return;
     }
 
-    setSelectedKeyType(keyType);
+    setQualityDialogOpen(false);
     setResult(null);
-    pullGacha.mutate({ studentId, keyType });
+    pullGacha.mutate({ studentId, keyType: selectedKeyType, keyQuality: selectedKeyQuality });
   };
 
   const handleBuyKey = (keyType: "BRONZE" | "SILVER" | "GOLD") => {
@@ -164,8 +175,24 @@ export default function GachaPage() {
 
   const getKeyQuantity = (keyType: "BRONZE" | "SILVER" | "GOLD") => {
     if (!keys) return 0;
-    const key = keys.find((k) => k.keyType === keyType);
-    return key?.quantity || 0;
+    const totalQuantity = keys
+      .filter((k) => k.keyType === keyType)
+      .reduce((sum, k) => sum + k.quantity, 0);
+    return totalQuantity;
+  };
+  
+  const getKeyQualityQuantities = (keyType: "BRONZE" | "SILVER" | "GOLD") => {
+    if (!keys) return { STANDARD: 0, GOLD: 0, ASTRAL: 0, RAINBOW: 0 };
+    const quantities: Record<string, number> = {
+      STANDARD: 0,
+      GOLD: 0,
+      ASTRAL: 0,
+      RAINBOW: 0,
+    };
+    keys.filter((k) => k.keyType === keyType).forEach((k) => {
+      quantities[k.quality] = k.quantity;
+    });
+    return quantities;
   };
 
   if (!student || !studentId) {
@@ -317,6 +344,15 @@ export default function GachaPage() {
         <div className="mb-8 text-center">
           <h2 className="text-3xl font-bold text-purple-900 mb-2">選擇抽獎池</h2>
           <p className="text-gray-600">使用積分購買鑰匙，或使用已有的鑰匙開啟抽獎</p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3"
+            onClick={() => setInfoDialogOpen(true)}
+          >
+            <Info className="w-4 h-4 mr-2" />
+            鑰匙品級說明
+          </Button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -460,6 +496,102 @@ export default function GachaPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* 鑰匙品級選擇對話框 */}
+      <Dialog open={qualityDialogOpen} onOpenChange={setQualityDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>選擇鑰匙品級</DialogTitle>
+            <DialogDescription>
+              不同品級的鑰匙擁有不同的特殊效果
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            {selectedKeyType && (() => {
+              const quantities = getKeyQualityQuantities(selectedKeyType);
+              const qualityOptions = [
+                {
+                  key: "STANDARD" as const,
+                  name: "標準鑰匙",
+                  description: "基礎抽獎，按照正常機率獲得徽章",
+                  effect: "無特殊效果",
+                  color: "bg-gray-100 border-gray-300",
+                  textColor: "text-gray-700",
+                },
+                {
+                  key: "GOLD" as const,
+                  name: "金色鑰匙",
+                  description: "稀有度提升一級",
+                  effect: "普通→非凡，非凡→稀有，稀有→史詩，以此類推",
+                  color: "bg-gradient-to-r from-yellow-100 to-yellow-200 border-yellow-400",
+                  textColor: "text-yellow-700",
+                },
+                {
+                  key: "ASTRAL" as const,
+                  name: "星塵鑰匙",
+                  description: "保證史詩以上稀有度 + 必定金色或星塵品級徽章",
+                  effect: "最低史詩稀有度，徽章品級為金色或星塵",
+                  color: "bg-gradient-to-r from-purple-100 to-pink-100 border-purple-400 animate-pulse",
+                  textColor: "text-purple-700",
+                },
+                {
+                  key: "RAINBOW" as const,
+                  name: "彩虹鑰匙",
+                  description: "保證傳說以上稀有度 + 必定彩虹品級徽章",
+                  effect: "最低傳說稀有度，徽章品級為彩虹",
+                  color: "bg-gradient-to-r from-red-100 via-yellow-100 via-green-100 via-blue-100 to-purple-100 border-purple-500",
+                  textColor: "text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-yellow-500 via-green-500 via-blue-500 to-purple-500",
+                },
+              ];
+
+              return qualityOptions.map((option) => {
+                const quantity = quantities[option.key];
+                const isDisabled = quantity < 1;
+                const isSelected = selectedKeyQuality === option.key;
+
+                return (
+                  <button
+                    key={option.key}
+                    onClick={() => setSelectedKeyQuality(option.key)}
+                    disabled={isDisabled}
+                    className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+                      isSelected ? "ring-2 ring-purple-500 ring-offset-2" : ""
+                    } ${
+                      isDisabled ? "opacity-50 cursor-not-allowed" : "hover:shadow-md cursor-pointer"
+                    } ${option.color}`}
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <div className="flex-1">
+                        <h4 className={`font-bold text-lg ${option.textColor}`}>{option.name}</h4>
+                        <p className="text-sm text-gray-600 mt-1">{option.description}</p>
+                        <p className="text-xs text-gray-500 mt-1">特殊效果：{option.effect}</p>
+                      </div>
+                      <div className="ml-4 text-right">
+                        <div className="text-sm text-gray-600">持有</div>
+                        <div className={`text-2xl font-bold ${
+                          quantity > 0 ? "text-purple-600" : "text-gray-400"
+                        }`}>
+                          {quantity}
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                );
+              });
+            })()}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setQualityDialogOpen(false)}>
+              取消
+            </Button>
+            <Button onClick={confirmPull}>
+              確認抽獎
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      <KeyQualityInfo open={infoDialogOpen} onOpenChange={setInfoDialogOpen} />
     </div>
   );
 }

@@ -3,9 +3,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/trpc";
-import { Key, Home, Coins, ShoppingCart } from "lucide-react";
+import { Key, Home, Coins, ShoppingCart, Info } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
+import KeyQualityInfo from "@/components/KeyQualityInfo";
 import { Link, useLocation } from "wouter";
 import {
   Dialog,
@@ -22,6 +23,7 @@ export default function KeyShop() {
   const [selectedKeyType, setSelectedKeyType] = useState<"BRONZE" | "SILVER" | "GOLD" | null>(null);
   const [quantity, setQuantity] = useState("1");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [infoDialogOpen, setInfoDialogOpen] = useState(false);
 
   const { data: student, refetch: refetchStudent } = trpc.students.getById.useQuery(
     { id: studentId! },
@@ -181,6 +183,15 @@ export default function KeyShop() {
         <div className="mb-8 text-center">
           <h2 className="text-3xl font-bold text-purple-900 mb-2">購買鑰匙</h2>
           <p className="text-gray-600">使用積分購買鑰匙，開啟榮耀徽章抽獎</p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3"
+            onClick={() => setInfoDialogOpen(true)}
+          >
+            <Info className="w-4 h-4 mr-2" />
+            鑰匙品級說明
+          </Button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -309,6 +320,8 @@ export default function KeyShop() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      
+      <KeyQualityInfo open={infoDialogOpen} onOpenChange={setInfoDialogOpen} />
     </div>
   );
 }

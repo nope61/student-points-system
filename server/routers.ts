@@ -563,6 +563,7 @@ export const appRouter = router({
         await db.addGachaHistory({
           studentId,
           keyType,
+          keyQuality: keyQuality || "STANDARD",
           badgeId: randomBadge.id,
           rarity,
           pullCount: 1,
