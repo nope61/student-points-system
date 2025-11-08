@@ -139,8 +139,6 @@ export default function RewardsPage() {
                       onClick={() => handleRedeem(reward)}
                       disabled={
                         !student || 
-                        (reward.goldenTalismansCost > 0 && student.goldenTalismans < reward.goldenTalismansCost) ||
-                        (reward.rainbowStonesCost > 0 && student.rainbowStones < reward.rainbowStonesCost) ||
                         reward.stock === 0 || 
                         redeemMutation.isPending
                       }
