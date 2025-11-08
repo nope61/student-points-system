@@ -535,6 +535,24 @@ export const appRouter = router({
         return await db.getGachaHistory(input.studentId, input.limit);
       }),
   }),
+
+  // Leaderboard APIs
+  leaderboard: router({
+    // Get points leaderboard
+    getPointsLeaderboard: publicProcedure.query(async () => {
+      return await db.getPointsLeaderboard();
+    }),
+
+    // Get badge collection leaderboard
+    getBadgeCollectionLeaderboard: publicProcedure.query(async () => {
+      return await db.getBadgeCollectionLeaderboard();
+    }),
+
+    // Get rare badge leaderboard
+    getRareBadgeLeaderboard: publicProcedure.query(async () => {
+      return await db.getRareBadgeLeaderboard();
+    }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

@@ -315,6 +315,12 @@ export default function StudentProfile() {
                   徽章圖鑑
                 </Button>
               </Link>
+              <Link href={`/leaderboard/${studentId}`}>
+                <Button variant="secondary" size="sm" className="gap-1">
+                  <Trophy className="w-4 h-4" />
+                  排行榜
+                </Button>
+              </Link>
             </div>
           </CardContent>
         </Card>

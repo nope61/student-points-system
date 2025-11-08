@@ -11,6 +11,7 @@ import KeyShop from "./pages/KeyShop";
 import GachaPage from "./pages/GachaPage";
 import BadgeCollection from "./pages/BadgeCollection";
 import BadgeEncyclopedia from "./pages/BadgeEncyclopedia";
+import Leaderboard from "./pages/Leaderboard";
 import Students from "./pages/Students";
 import Lottery from "./pages/Lottery";
 import StudentView from "./pages/StudentView";
@@ -32,6 +33,7 @@ function Router() {
       <Route path={"/gacha/:studentId"} component={GachaPage} />
       <Route path={"/badge-collection/:studentId"} component={BadgeCollection} />
       <Route path={"/badge-encyclopedia/:studentId"} component={BadgeEncyclopedia} />
+      <Route path={"/leaderboard/:id"} component={Leaderboard} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

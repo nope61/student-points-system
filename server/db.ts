@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, students, pointRecords, lotteryRecords, studentModificationHistory, badges, studentBadges, studentKeys, studentFragments, gachaHistory, pityCounter, InsertStudent, InsertPointRecord, InsertLotteryRecord, InsertStudentModificationHistory, InsertBadge, InsertStudentBadge, InsertStudentKey, InsertGachaHistory } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -429,4 +429,97 @@ export async function getStudentBadgeCollection(studentId: number) {
     badges: badgeCollection,
     stats: { total, collected, percentage },
   };
+}
+
+// Leaderboard queries
+export async function getPointsLeaderboard() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Get all students ordered by current points (descending)
+  const leaderboard = await db.select({
+    id: students.id,
+    studentNumber: students.studentNumber,
+    name: students.name,
+    currentPoints: students.currentPoints,
+  }).from(students).orderBy(desc(students.currentPoints));
+  
+  return leaderboard;
+}
+
+export async function getBadgeCollectionLeaderboard() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Count unique badges for each student
+  const leaderboard = await db.select({
+    studentId: studentBadges.studentId,
+    badgeCount: sql<number>`COUNT(DISTINCT ${studentBadges.badgeId})`,
+  }).from(studentBadges)
+    .groupBy(studentBadges.studentId)
+    .orderBy(desc(sql`COUNT(DISTINCT ${studentBadges.badgeId})`));
+  
+  // Get student info for each entry
+  const studentIds = leaderboard.map(entry => entry.studentId);
+  if (studentIds.length === 0) return [];
+  
+  const studentsInfo = await db.select({
+    id: students.id,
+    studentNumber: students.studentNumber,
+    name: students.name,
+  }).from(students).where(sql`${students.id} IN (${sql.join(studentIds.map(id => sql`${id}`), sql`, `)})`);
+  
+  const studentMap = new Map(studentsInfo.map(s => [s.id, s]));
+  
+  return leaderboard.map(entry => ({
+    id: entry.studentId,
+    studentNumber: studentMap.get(entry.studentId)?.studentNumber || '',
+    name: studentMap.get(entry.studentId)?.name || '',
+    badgeCount: entry.badgeCount,
+  }));
+}
+
+export async function getRareBadgeLeaderboard() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Define rare badge rarities (EPIC and above)
+  const rareBadgeRarities = ['EPIC', 'LEGENDARY', 'MYTHICAL', 'ONE_ABOVE_ALL'];
+  
+  // Get rare badges
+  const rareBadges = await db.select({
+    id: badges.id,
+  }).from(badges).where(sql`${badges.rarity} IN (${sql.join(rareBadgeRarities.map(r => sql`${r}`), sql`, `)})`);
+  
+  const rareBadgeIds = rareBadges.map(b => b.id);
+  
+  if (rareBadgeIds.length === 0) return [];
+  
+  // Count rare badges for each student
+  const leaderboard = await db.select({
+    studentId: studentBadges.studentId,
+    rareBadgeCount: sql<number>`COUNT(DISTINCT ${studentBadges.badgeId})`,
+  }).from(studentBadges)
+    .where(sql`${studentBadges.badgeId} IN (${sql.join(rareBadgeIds.map(id => sql`${id}`), sql`, `)})`)
+    .groupBy(studentBadges.studentId)
+    .orderBy(desc(sql`COUNT(DISTINCT ${studentBadges.badgeId})`));
+  
+  // Get student info for each entry
+  const studentIds = leaderboard.map(entry => entry.studentId);
+  if (studentIds.length === 0) return [];
+  
+  const studentsInfo = await db.select({
+    id: students.id,
+    studentNumber: students.studentNumber,
+    name: students.name,
+  }).from(students).where(sql`${students.id} IN (${sql.join(studentIds.map(id => sql`${id}`), sql`, `)})`);
+  
+  const studentMap = new Map(studentsInfo.map(s => [s.id, s]));
+  
+  return leaderboard.map(entry => ({
+    id: entry.studentId,
+    studentNumber: studentMap.get(entry.studentId)?.studentNumber || '',
+    name: studentMap.get(entry.studentId)?.name || '',
+    rareBadgeCount: entry.rareBadgeCount,
+  }));
 }
