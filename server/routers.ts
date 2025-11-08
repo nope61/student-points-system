@@ -639,6 +639,45 @@ export const appRouter = router({
       return await db.getRareBadgeLeaderboard();
     }),
   }),
+
+  // Admin router
+  admin: router({
+    resetAllBadges: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        // Check if user is admin
+        if (ctx.user?.role !== 'admin') {
+          throw new TRPCError({ code: 'FORBIDDEN', message: '只有管理員可以執行此操作' });
+        }
+        
+        await db.resetAllStudentBadges();
+        return { success: true, message: '所有學生徽章記錄已重置' };
+      }),
+    
+    uploadBadgeImage: protectedProcedure
+      .input(z.object({
+        badgeId: z.number(),
+        imageUrl: z.string(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        // Check if user is admin
+        if (ctx.user?.role !== 'admin') {
+          throw new TRPCError({ code: 'FORBIDDEN', message: '只有管理員可以執行此操作' });
+        }
+        
+        await db.updateBadgeImage(input.badgeId, input.imageUrl);
+        return { success: true };
+      }),
+    
+    getAllBadgesWithImages: protectedProcedure
+      .query(async ({ ctx }) => {
+        // Check if user is admin
+        if (ctx.user?.role !== 'admin') {
+          throw new TRPCError({ code: 'FORBIDDEN', message: '只有管理員可以執行此操作' });
+        }
+        
+        return await db.getAllBadgesWithImages();
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

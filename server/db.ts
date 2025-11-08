@@ -571,3 +571,46 @@ export async function getRareBadgeLeaderboard() {
     rareBadgeCount: entry.rareBadgeCount,
   }));
 }
+
+// Admin functions
+export async function resetAllStudentBadges() {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  
+  // Delete all student badge records
+  await db.delete(studentBadges);
+  
+  return { success: true };
+}
+
+export async function updateBadgeImage(badgeId: number, imageUrl: string) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  
+  // Update badge image URL
+  await db.update(badges)
+    .set({ imageUrl })
+    .where(eq(badges.id, badgeId));
+  
+  return { success: true };
+}
+
+export async function getAllBadgesWithImages() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Get all badges with their image URLs
+  const allBadges = await db.select({
+    id: badges.id,
+    name: badges.name,
+    series: badges.series,
+    rarity: badges.rarity,
+    imageUrl: badges.imageUrl,
+  }).from(badges).orderBy(badges.series, badges.rarity);
+  
+  return allBadges;
+}

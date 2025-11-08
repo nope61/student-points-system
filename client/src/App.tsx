@@ -12,7 +12,9 @@ import GachaPage from "./pages/GachaPage";
 import BadgeCollection from "./pages/BadgeCollection";
 import BadgeEncyclopedia from "@/pages/BadgeEncyclopedia";
 import Leaderboard from "@/pages/Leaderboard";
-import BadgeCrafting from "@/pages/BadgeCrafting";
+import BadgeCrafting from "./pages/BadgeCrafting";
+import AdminSettings from "./pages/AdminSettings";
+import BadgeImageManagement from "./pages/BadgeImageManagement";
 import Students from "./pages/Students";
 import Lottery from "./pages/Lottery";
 import StudentView from "./pages/StudentView";
@@ -36,6 +38,8 @@ function Router() {
       <Route path="/badge-encyclopedia/:studentId" component={BadgeEncyclopedia} />
       <Route path="/student/:studentId/leaderboard" component={Leaderboard} />
       <Route path="/student/:studentId/crafting" component={BadgeCrafting} />
+      <Route path="/admin/settings" component={AdminSettings} />
+      <Route path="/admin/badge-images" component={BadgeImageManagement} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
