@@ -1,6 +1,6 @@
 import { eq, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, students, pointRecords, lotteryRecords, studentModificationHistory, badges, studentBadges, studentKeys, studentFragments, gachaHistory, pityCounter, InsertStudent, InsertPointRecord, InsertLotteryRecord, InsertStudentModificationHistory, InsertBadge, InsertStudentBadge, InsertStudentKey, InsertGachaHistory } from "../drizzle/schema";
+import { InsertUser, users, students, pointRecords, lotteryRecords, studentModificationHistory, badges, studentBadges, studentKeys, studentFragments, gachaHistory, pityCounter, announcements, InsertStudent, InsertPointRecord, InsertLotteryRecord, InsertStudentModificationHistory, InsertBadge, InsertStudentBadge, InsertStudentKey, InsertGachaHistory, InsertAnnouncement } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -61,11 +61,11 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     }
 
     if (!values.lastSignedIn) {
-      values.lastSignedIn = new Date();
+      values.lastSignedIn = new Date().toISOString();
     }
 
     if (Object.keys(updateSet).length === 0) {
-      updateSet.lastSignedIn = new Date();
+      updateSet.lastSignedIn = new Date().toISOString();
     }
 
     await db.insert(users).values(values).onDuplicateKeyUpdate({
@@ -118,7 +118,6 @@ export async function updateStudentPoints(id: number, points: number, totalEarne
       currentPoints: points,
       totalEarned,
       totalSpent,
-      updatedAt: new Date()
     })
     .where(eq(students.id, id));
 }
@@ -195,7 +194,7 @@ export async function updateStudentName(id: number, name: string) {
   }
   
   await db.update(students)
-    .set({ name, updatedAt: new Date() })
+    .set({ name })
     .where(eq(students.id, id));
 }
 
@@ -215,7 +214,7 @@ export async function updateStudentPassword(id: number, password: string) {
   }
   
   await db.update(students)
-    .set({ password, updatedAt: new Date() })
+    .set({ password })
     .where(eq(students.id, id));
 }
 
@@ -256,7 +255,7 @@ export async function getBadgeById(id: number) {
 export async function getBadgesByRarity(rarity: "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY" | "MYTHICAL" | "ONE_ABOVE_ALL") {
   const db = await getDb();
   if (!db) return [];
-  return await db.select().from(badges).where(eq(badges.rarity, rarity));
+  return await db.select().from(badges).where(eq(badges.badgeRarity, rarity));
 }
 
 // Student keys queries
@@ -286,7 +285,7 @@ export async function updateStudentKeyQuantity(studentId: number, keyType: "BRON
   const existing = await getStudentKeyByType(studentId, keyType);
   if (existing) {
     await db.update(studentKeys)
-      .set({ quantity, updatedAt: new Date() })
+      .set({ quantity })
       .where(eq(studentKeys.id, existing.id));
   } else {
     await db.insert(studentKeys).values({
@@ -309,7 +308,7 @@ export async function getStudentKeyByTypeAndQuality(
     .where(and(
       eq(studentKeys.studentId, studentId),
       eq(studentKeys.keyType, keyType),
-      eq(studentKeys.quality, quality)
+      eq(studentKeys.keyQuality, quality)
     ))
     .limit(1);
   return result.length > 0 ? result[0] : undefined;
@@ -327,13 +326,13 @@ export async function updateStudentKeyQuantityByQuality(
   const existing = await getStudentKeyByTypeAndQuality(studentId, keyType, quality);
   if (existing) {
     await db.update(studentKeys)
-      .set({ quantity, updatedAt: new Date() })
+      .set({ quantity })
       .where(eq(studentKeys.id, existing.id));
   } else {
     await db.insert(studentKeys).values({
       studentId,
       keyType: keyType as any,
-      quality: quality as any,
+      keyQuality: quality as any,
       quantity,
     });
   }
@@ -350,13 +349,13 @@ export async function addStudentKey(
   const existing = await getStudentKeyByTypeAndQuality(studentId, keyType, quality);
   if (existing) {
     await db.update(studentKeys)
-      .set({ quantity: existing.quantity + 1, updatedAt: new Date() })
+      .set({ quantity: existing.quantity + 1 })
       .where(eq(studentKeys.id, existing.id));
   } else {
     await db.insert(studentKeys).values({
       studentId,
       keyType: keyType as any,
-      quality: quality as any,
+      keyQuality: quality as any,
       quantity: 1,
     });
   }
@@ -370,12 +369,12 @@ export async function getStudentBadges(studentId: number) {
   const result = await db.select({
     id: studentBadges.id,
     badgeId: studentBadges.badgeId,
-    quality: studentBadges.quality,
+    quality: studentBadges.badgeQuality,
     quantity: studentBadges.quantity,
     obtainedAt: studentBadges.obtainedAt,
     badgeName: badges.name,
     badgeDescription: badges.description,
-    badgeRarity: badges.rarity,
+    badgeRarity: badges.badgeRarity,
     badgeImageUrl: badges.imageUrl,
   })
   .from(studentBadges)
@@ -396,7 +395,7 @@ export async function addStudentBadge(studentId: number, badgeId: number, qualit
     .where(and(
       eq(studentBadges.studentId, studentId),
       eq(studentBadges.badgeId, badgeId),
-      eq(studentBadges.quality, quality)
+      eq(studentBadges.badgeQuality, quality)
     ))
     .limit(1);
   
@@ -410,7 +409,7 @@ export async function addStudentBadge(studentId: number, badgeId: number, qualit
     await db.insert(studentBadges).values({
       studentId,
       badgeId,
-      quality,
+      badgeQuality: quality,
       quantity: 1,
     });
   }
@@ -426,7 +425,7 @@ export async function getStudentBadgeByQuality(studentId: number, badgeId: numbe
     .where(and(
       eq(studentBadges.studentId, studentId),
       eq(studentBadges.badgeId, badgeId),
-      eq(studentBadges.quality, quality)
+      eq(studentBadges.badgeQuality, quality)
     ))
     .limit(1);
   
@@ -446,7 +445,7 @@ export async function updateStudentBadgeQuantity(studentId: number, badgeId: num
       .where(and(
         eq(studentBadges.studentId, studentId),
         eq(studentBadges.badgeId, badgeId),
-        eq(studentBadges.quality, quality)
+        eq(studentBadges.badgeQuality, quality)
       ));
   } else {
     // Update quantity
@@ -455,7 +454,7 @@ export async function updateStudentBadgeQuantity(studentId: number, badgeId: num
       .where(and(
         eq(studentBadges.studentId, studentId),
         eq(studentBadges.badgeId, badgeId),
-        eq(studentBadges.quality, quality)
+        eq(studentBadges.badgeQuality, quality)
       ));
   }
 }
@@ -476,7 +475,7 @@ export async function getGachaHistory(studentId: number, limit = 50) {
     keyType: gachaHistory.keyType,
     keyQuality: gachaHistory.keyQuality,
     badgeId: gachaHistory.badgeId,
-    rarity: gachaHistory.rarity,
+    rarity: gachaHistory.badgeRarity,
     pullCount: gachaHistory.pullCount,
     createdAt: gachaHistory.createdAt,
     badge: badges,
@@ -509,7 +508,7 @@ export async function updateStudentFragments(studentId: number, fragmentCount: n
   
   if (existing.length > 0) {
     await db.update(studentFragments)
-      .set({ fragmentCount, updatedAt: new Date() })
+      .set({ fragmentCount })
       .where(eq(studentFragments.id, existing[0].id));
   } else {
     await db.insert(studentFragments).values({
@@ -525,12 +524,12 @@ export async function getStudentBadgeCollection(studentId: number) {
   if (!db) return { badges: [], stats: { total: 0, collected: 0, percentage: 0 } };
   
   // Get all badges
-  const allBadges = await db.select().from(badges).orderBy(badges.rarity, badges.id);
+  const allBadges = await db.select().from(badges).orderBy(badges.badgeRarity, badges.id);
   
   // Get student's collected badges
   const collectedBadges = await db.select({
     badgeId: studentBadges.badgeId,
-    quality: studentBadges.quality,
+    quality: studentBadges.badgeQuality,
     quantity: studentBadges.quantity,
     obtainedAt: studentBadges.obtainedAt,
   }).from(studentBadges).where(eq(studentBadges.studentId, studentId));
@@ -615,7 +614,7 @@ export async function getRareBadgeLeaderboard() {
   // Get rare badges
   const rareBadges = await db.select({
     id: badges.id,
-  }).from(badges).where(sql`${badges.rarity} IN (${sql.join(rareBadgeRarities.map(r => sql`${r}`), sql`, `)})`);
+  }).from(badges).where(sql`${badges.badgeRarity} IN (${sql.join(rareBadgeRarities.map(r => sql`${r}`), sql`, `)})`);
   
   const rareBadgeIds = rareBadges.map(b => b.id);
   
@@ -686,9 +685,76 @@ export async function getAllBadgesWithImages() {
     id: badges.id,
     name: badges.name,
     series: badges.series,
-    rarity: badges.rarity,
+    rarity: badges.badgeRarity,
     imageUrl: badges.imageUrl,
-  }).from(badges).orderBy(badges.series, badges.rarity);
+  }).from(badges).orderBy(badges.series, badges.badgeRarity);
   
   return allBadges;
+}
+
+// ============= Announcement Functions =============
+
+/**
+ * Create a new announcement for rare badge pulls
+ */
+export async function createAnnouncement(announcement: InsertAnnouncement) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  await db.insert(announcements).values(announcement);
+  return true;
+}
+
+/**
+ * Get recent announcements (default: last 50)
+ */
+export async function getRecentAnnouncements(limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db
+    .select()
+    .from(announcements)
+    .orderBy(desc(announcements.createdAt))
+    .limit(limit);
+  
+  return result;
+}
+
+/**
+ * Get total announcement count
+ */
+export async function getAnnouncementCount() {
+  const db = await getDb();
+  if (!db) return 0;
+  
+  const result = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(announcements);
+  
+  return result[0]?.count || 0;
+}
+
+/**
+ * Check if a badge pull should trigger an announcement
+ * Triggers on:
+ * - Gold quality badges (any rarity)
+ * - Rainbow/Astral quality badges (any rarity)
+ * - Legendary+ rarity badges (any quality)
+ */
+export function shouldCreateAnnouncement(
+  rarity: "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY" | "MYTHICAL" | "ONE_ABOVE_ALL",
+  quality: "STANDARD" | "GOLD" | "RAINBOW" | "ASTRAL"
+): boolean {
+  // Gold, Rainbow, or Astral quality always triggers
+  if (quality === "GOLD" || quality === "RAINBOW" || quality === "ASTRAL") {
+    return true;
+  }
+  
+  // Legendary or higher rarity always triggers
+  if (rarity === "LEGENDARY" || rarity === "MYTHICAL" || rarity === "ONE_ABOVE_ALL") {
+    return true;
+  }
+  
+  return false;
 }

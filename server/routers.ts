@@ -565,9 +565,26 @@ export const appRouter = router({
           keyType,
           keyQuality: keyQuality || "STANDARD",
           badgeId: randomBadge.id,
-          rarity,
+          badgeRarity: rarity,
           pullCount: 1,
         });
+        
+        // Check if this pull should trigger an announcement
+        if (db.shouldCreateAnnouncement(rarity, badgeQuality)) {
+          const student = await db.getStudentById(studentId);
+          if (student) {
+            await db.createAnnouncement({
+              studentId,
+              studentName: student.name,
+              badgeId: randomBadge.id,
+              badgeName: randomBadge.name,
+              badgeRarity: rarity,
+              badgeQuality: badgeQuality,
+              keyType,
+              keyQuality: keyQuality || "STANDARD",
+            });
+          }
+        }
         
         return {
           success: true,
@@ -795,6 +812,13 @@ export const appRouter = router({
           success: true,
           newPoints: student.currentPoints - 5000,
         };
+      }),
+    
+    // Get recent announcements
+    getRecentAnnouncements: publicProcedure
+      .input(z.object({ limit: z.number().optional() }))
+      .query(async ({ input }) => {
+        return await db.getRecentAnnouncements(input.limit);
       }),
   }),
 

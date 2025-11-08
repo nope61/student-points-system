@@ -129,7 +129,7 @@ export default function KeyShop() {
 
   const getKeyQuantity = (keyType: "BRONZE" | "SILVER" | "GOLD") => {
     if (!keys) return 0;
-    const key = keys.find((k) => k.keyType === keyType && k.quality === "STANDARD");
+    const key = keys.find((k) => k.keyType === keyType && k.keyQuality === "STANDARD");
     return key?.quantity || 0;
   };
   
@@ -142,7 +142,7 @@ export default function KeyShop() {
       RAINBOW: 0,
     };
     keys.filter((k) => k.keyType === keyType).forEach((k) => {
-      quantities[k.quality] = k.quantity;
+      quantities[k.keyQuality] = k.quantity;
     });
     return quantities;
   };

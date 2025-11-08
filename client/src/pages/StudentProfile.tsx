@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_TITLE } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { Loader2, Home, ArrowLeft, TrendingUp, Award, History, Edit, Key, Sparkles, Trophy, Book } from "lucide-react";
+import AnnouncementList from "@/components/AnnouncementList";
 import { Link, useParams } from "wouter";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -339,6 +340,13 @@ export default function StudentProfile() {
                 </Button>
               </Link>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* 公告列表 */}
+        <Card className="mb-6">
+          <CardContent className="pt-6">
+            <AnnouncementList limit={10} />
           </CardContent>
         </Card>
 

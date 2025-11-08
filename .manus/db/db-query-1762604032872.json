@@ -1,0 +1,90 @@
+{
+  "query": "DESCRIBE announcements",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3j77tHxRAXUK2sm.1005ffde53a1 --database drAgVG8JLbpCcntAxdJKe5 --execute DESCRIBE announcements",
+  "rows": [
+    {
+      "Field": "id",
+      "Type": "int(11)",
+      "Null": "NO",
+      "Key": "PRI",
+      "Default": "NULL",
+      "Extra": "auto_increment"
+    },
+    {
+      "Field": "studentId",
+      "Type": "int(11)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "studentName",
+      "Type": "varchar(100)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "badgeId",
+      "Type": "int(11)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "badgeName",
+      "Type": "varchar(100)",
+      "Null": "NO",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "badgeRarity",
+      "Type": "enum('COMMON','UNCOMMON','RARE','EPIC','LEGENDARY','MYTHICAL','ONE_ABOVE_ALL')",
+      "Null": "NO",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "badgeQuality",
+      "Type": "enum('STANDARD','GOLD','RAINBOW','ASTRAL')",
+      "Null": "NO",
+      "Key": "",
+      "Default": "STANDARD",
+      "Extra": ""
+    },
+    {
+      "Field": "keyType",
+      "Type": "enum('BRONZE','SILVER','GOLD')",
+      "Null": "NO",
+      "Key": "",
+      "Default": "NULL",
+      "Extra": ""
+    },
+    {
+      "Field": "keyQuality",
+      "Type": "enum('STANDARD','GOLD','ASTRAL','RAINBOW')",
+      "Null": "NO",
+      "Key": "",
+      "Default": "STANDARD",
+      "Extra": ""
+    },
+    {
+      "Field": "createdAt",
+      "Type": "timestamp",
+      "Null": "NO",
+      "Key": "",
+      "Default": "CURRENT_TIMESTAMP",
+      "Extra": ""
+    }
+  ],
+  "messages": [],
+  "stdout": "Field\tType\tNull\tKey\tDefault\tExtra\nid\tint(11)\tNO\tPRI\tNULL\tauto_increment\nstudentId\tint(11)\tNO\t\tNULL\t\nstudentName\tvarchar(100)\tNO\t\tNULL\t\nbadgeId\tint(11)\tNO\t\tNULL\t\nbadgeName\tvarchar(100)\tNO\t\tNULL\t\nbadgeRarity\tenum('COMMON','UNCOMMON','RARE','EPIC','LEGENDARY','MYTHICAL','ONE_ABOVE_ALL')\tNO\t\tNULL\t\nbadgeQuality\tenum('STANDARD','GOLD','RAINBOW','ASTRAL')\tNO\t\tSTANDARD\t\nkeyType\tenum('BRONZE','SILVER','GOLD')\tNO\t\tNULL\t\nkeyQuality\tenum('STANDARD','GOLD','ASTRAL','RAINBOW')\tNO\t\tSTANDARD\t\ncreatedAt\ttimestamp\tNO\t\tCURRENT_TIMESTAMP\t\n",
+  "stderr": "",
+  "execution_time_ms": 1601
+}

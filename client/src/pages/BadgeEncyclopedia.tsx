@@ -289,13 +289,13 @@ export default function BadgeEncyclopedia() {
                   return (
                     <div key={key} className={`rounded-lg ${qualityBorders[quality]}`}>
                       <Card className={`${collected ? "" : "opacity-50 grayscale"} ${isRainbow ? 'bg-white' : ''} border-0 h-full`}>
-                        <CardHeader className={`bg-gradient-to-br ${rarityColors[badge.rarity as Rarity]} text-white relative`}>
+                        <CardHeader className={`bg-gradient-to-br ${rarityColors[badge.badgeRarity as Rarity]} text-white relative`}>
                           <div className="flex items-center justify-between">
                             <div className="flex-1">
                               <CardTitle className="text-base">{badge.name}</CardTitle>
                               <div className="flex items-center gap-1 mt-1 flex-wrap">
                                 <div className="text-xs bg-white/30 px-2 py-0.5 rounded">
-                                  {rarityNames[badge.rarity as Rarity]}
+                                  {rarityNames[badge.badgeRarity as Rarity]}
                                 </div>
                                 {quality !== "STANDARD" && (
                                   <div className={`text-xs px-2 py-0.5 rounded ${

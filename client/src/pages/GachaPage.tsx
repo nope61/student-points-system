@@ -120,7 +120,7 @@ export default function GachaPage() {
   const confirmPull = () => {
     if (!studentId || !selectedKeyType) return;
     
-    const key = keys?.find((k) => k.keyType === selectedKeyType && k.quality === selectedKeyQuality);
+    const key = keys?.find((k) => k.keyType === selectedKeyType && k.keyQuality === selectedKeyQuality);
     if (!key || key.quantity < 1) {
       toast.error("該品級的鑰匙不足");
       return;
@@ -190,7 +190,7 @@ export default function GachaPage() {
       RAINBOW: 0,
     };
     keys.filter((k) => k.keyType === keyType).forEach((k) => {
-      quantities[k.quality] = k.quantity;
+      quantities[k.keyQuality] = k.quantity;
     });
     return quantities;
   };

@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_LOGO, APP_TITLE, getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { Users, Trophy, TrendingUp, LogOut } from "lucide-react";
+import AnnouncementList from "@/components/AnnouncementList";
 import { Link } from "wouter";
 
 export default function Home() {
@@ -93,6 +94,11 @@ export default function Home() {
               </Card>
             </div>
           )}
+
+          {/* Announcements Section */}
+          <div className="mb-12">
+            <AnnouncementList limit={5} />
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
             <Card className="hover:shadow-2xl transition-all duration-300 border-2 hover:border-green-300">
