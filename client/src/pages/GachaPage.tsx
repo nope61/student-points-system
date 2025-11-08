@@ -96,14 +96,13 @@ export default function GachaPage() {
 
   useEffect(() => {
     if (!studentId) {
+      // 嘗試從session中獲取學生ID
       const sessionData = sessionStorage.getItem("student_session");
       if (sessionData) {
         const { studentId: id } = JSON.parse(sessionData);
         navigate(`/gacha/${id}`);
-      } else {
-        toast.error("請先登入");
-        navigate("/student-login");
       }
+      // 管理員可以直接訪問，不強制跳轉
     }
   }, [studentId, navigate]);
 
@@ -220,11 +219,72 @@ export default function GachaPage() {
         )}
 
         {result && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setResult(null)}>
-            <div className="bg-white rounded-lg p-8 max-w-md w-full mx-4">
-              <div className={`bg-gradient-to-br ${rarityColors[result.rarity]} text-white rounded-lg p-6 mb-4`}>
-                <div className="text-center">
-                  <div className="text-6xl mb-4">🏆</div>
+          <div 
+            className="fixed inset-0 bg-black/70 flex items-center justify-center z-50" 
+            onClick={() => setResult(null)}
+            style={{
+              animation: 'fadeIn 0.3s ease-in'
+            }}
+          >
+            <style>{`
+              @keyframes fadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+              }
+              @keyframes flipCard {
+                0% { transform: rotateY(0deg) scale(0.8); }
+                50% { transform: rotateY(180deg) scale(1.1); }
+                100% { transform: rotateY(360deg) scale(1); }
+              }
+              @keyframes sparkle {
+                0%, 100% { opacity: 0; transform: scale(0); }
+                50% { opacity: 1; transform: scale(1.5); }
+              }
+              @keyframes glow {
+                0%, 100% { box-shadow: 0 0 20px currentColor; }
+                50% { box-shadow: 0 0 40px currentColor, 0 0 60px currentColor; }
+              }
+            `}</style>
+            <div 
+              className="bg-white rounded-lg p-8 max-w-md w-full mx-4 relative"
+              style={{
+                animation: 'flipCard 0.8s ease-out'
+              }}
+            >
+              {/* 稀有徽章的特殊效果 */}
+              {["EPIC", "LEGENDARY", "MYTHICAL", "ONE_ABOVE_ALL"].includes(result.rarity) && (
+                <>
+                  {/* 閣光效果 */}
+                  <div 
+                    className="absolute inset-0 rounded-lg pointer-events-none"
+                    style={{
+                      animation: 'glow 2s ease-in-out infinite',
+                      color: result.rarity === "LEGENDARY" ? '#fbbf24' : 
+                             result.rarity === "MYTHICAL" ? '#ec4899' :
+                             result.rarity === "ONE_ABOVE_ALL" ? '#ef4444' : '#a855f7'
+                    }}
+                  />
+                  {/* 星星粒子效果 */}
+                  {[...Array(12)].map((_, i) => (
+                    <div
+                      key={i}
+                      className="absolute w-2 h-2 rounded-full pointer-events-none"
+                      style={{
+                        background: result.rarity === "LEGENDARY" ? '#fbbf24' : 
+                                   result.rarity === "MYTHICAL" ? '#ec4899' :
+                                   result.rarity === "ONE_ABOVE_ALL" ? '#ef4444' : '#a855f7',
+                        left: `${50 + 40 * Math.cos((i * 30 * Math.PI) / 180)}%`,
+                        top: `${50 + 40 * Math.sin((i * 30 * Math.PI) / 180)}%`,
+                        animation: `sparkle 1.5s ease-in-out infinite ${i * 0.1}s`
+                      }}
+                    />
+                  ))}
+                </>
+              )}
+              
+              <div className={`bg-gradient-to-br ${rarityColors[result.rarity]} text-white rounded-lg p-6 mb-4 relative overflow-hidden`}>
+                <div className="text-center relative z-10">
+                  <div className="text-6xl mb-4 animate-bounce">🏆</div>
                   <h3 className="text-2xl font-bold mb-2">{result.badge.name}</h3>
                   <p className="text-sm opacity-90 mb-2">{result.badge.description}</p>
                   <div className="inline-block bg-white/20 px-4 py-1 rounded-full">
