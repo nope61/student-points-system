@@ -1,0 +1,244 @@
+{
+  "query": "SELECT id, name, rewardType, rewardAmount FROM achievements ORDER BY id",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3j77tHxRAXUK2sm.1005ffde53a1 --database drAgVG8JLbpCcntAxdJKe5 --execute SELECT id, name, rewardType, rewardAmount FROM achievements ORDER BY id",
+  "rows": [
+    {
+      "id": "60001",
+      "name": "新手上路",
+      "rewardType": "POINTS",
+      "rewardAmount": "100"
+    },
+    {
+      "id": "60002",
+      "name": "小有收藏",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60003",
+      "name": "學術新星",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "3"
+    },
+    {
+      "id": "60004",
+      "name": "運動健將",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "3"
+    },
+    {
+      "id": "60005",
+      "name": "創意火花",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "3"
+    },
+    {
+      "id": "60006",
+      "name": "服務之手",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "3"
+    },
+    {
+      "id": "60007",
+      "name": "探索足跡",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "3"
+    },
+    {
+      "id": "60008",
+      "name": "學術專家",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60009",
+      "name": "運動大師",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60010",
+      "name": "創意無限",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60011",
+      "name": "服務領袖",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60012",
+      "name": "校園嚮導",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60013",
+      "name": "圖鑑完成50",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60014",
+      "name": "傳奇收藏家",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "3"
+    },
+    {
+      "id": "60015",
+      "name": "萬事通",
+      "rewardType": "TIER_1",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60016",
+      "name": "非凡大師",
+      "rewardType": "TIER_2",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60017",
+      "name": "標準全圖鑑",
+      "rewardType": "TIER_3",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60018",
+      "name": "點石成金",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60019",
+      "name": "金光閃閃",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60020",
+      "name": "金色學者",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "3"
+    },
+    {
+      "id": "60021",
+      "name": "彩虹之路",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60022",
+      "name": "彩虹收藏家",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "3"
+    },
+    {
+      "id": "60023",
+      "name": "虹彩天梯",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "5"
+    },
+    {
+      "id": "60024",
+      "name": "彩虹傳奇",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "10"
+    },
+    {
+      "id": "60025",
+      "name": "天選之人",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60026",
+      "name": "星辰追逐者",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "5"
+    },
+    {
+      "id": "60027",
+      "name": "星河領主",
+      "rewardType": "TIER_4",
+      "rewardAmount": "10"
+    },
+    {
+      "id": "60028",
+      "name": "星塵星座",
+      "rewardType": "TIER_5",
+      "rewardAmount": "20"
+    },
+    {
+      "id": "60029",
+      "name": "星塵之神",
+      "rewardType": "TIER_5",
+      "rewardAmount": "20"
+    },
+    {
+      "id": "60030",
+      "name": "銅之試煉x100",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60031",
+      "name": "銀之榮光x100",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60032",
+      "name": "金之傳奇x50",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "3"
+    },
+    {
+      "id": "60033",
+      "name": "千錘百鍊",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "5"
+    },
+    {
+      "id": "60034",
+      "name": "小小工匠",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60035",
+      "name": "精湛工匠",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60036",
+      "name": "彩虹工匠",
+      "rewardType": "GOLDEN_TALISMAN",
+      "rewardAmount": "3"
+    },
+    {
+      "id": "60037",
+      "name": "[終極努力]金色大師",
+      "rewardType": "TIER_4",
+      "rewardAmount": "10"
+    },
+    {
+      "id": "60038",
+      "name": "[終極頭獎]萬象之上",
+      "rewardType": "TIER_6",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60039",
+      "name": "[終極奇蹟]宇宙觀測者",
+      "rewardType": "TIER_7",
+      "rewardAmount": "1"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\trewardType\trewardAmount\n60001\t新手上路\tPOINTS\t100\n60002\t小有收藏\tGOLDEN_TALISMAN\t1\n60003\t學術新星\tGOLDEN_TALISMAN\t3\n60004\t運動健將\tGOLDEN_TALISMAN\t3\n60005\t創意火花\tGOLDEN_TALISMAN\t3\n60006\t服務之手\tGOLDEN_TALISMAN\t3\n60007\t探索足跡\tGOLDEN_TALISMAN\t3\n60008\t學術專家\tGOLDEN_TALISMAN\t1\n60009\t運動大師\tGOLDEN_TALISMAN\t1\n60010\t創意無限\tGOLDEN_TALISMAN\t1\n60011\t服務領袖\tGOLDEN_TALISMAN\t1\n60012\t校園嚮導\tGOLDEN_TALISMAN\t1\n60013\t圖鑑完成50\tGOLDEN_TALISMAN\t1\n60014\t傳奇收藏家\tGOLDEN_TALISMAN\t3\n60015\t萬事通\tTIER_1\t1\n60016\t非凡大師\tTIER_2\t1\n60017\t標準全圖鑑\tTIER_3\t1\n60018\t點石成金\tGOLDEN_TALISMAN\t1\n60019\t金光閃閃\tGOLDEN_TALISMAN\t1\n60020\t金色學者\tGOLDEN_TALISMAN\t3\n60021\t彩虹之路\tGOLDEN_TALISMAN\t1\n60022\t彩虹收藏家\tGOLDEN_TALISMAN\t3\n60023\t虹彩天梯\tGOLDEN_TALISMAN\t5\n60024\t彩虹傳奇\tGOLDEN_TALISMAN\t10\n60025\t天選之人\tGOLDEN_TALISMAN\t1\n60026\t星辰追逐者\tGOLDEN_TALISMAN\t5\n60027\t星河領主\tTIER_4\t10\n60028\t星塵星座\tTIER_5\t20\n60029\t星塵之神\tTIER_5\t20\n60030\t銅之試煉x100\tGOLDEN_TALISMAN\t1\n60031\t銀之榮光x100\tGOLDEN_TALISMAN\t1\n60032\t金之傳奇x50\tGOLDEN_TALISMAN\t3\n60033\t千錘百鍊\tGOLDEN_TALISMAN\t5\n60034\t小小工匠\tGOLDEN_TALISMAN\t1\n60035\t精湛工匠\tGOLDEN_TALISMAN\t1\n60036\t彩虹工匠\tGOLDEN_TALISMAN\t3\n60037\t[終極努力]金色大師\tTIER_4\t10\n60038\t[終極頭獎]萬象之上\tTIER_6\t1\n60039\t[終極奇蹟]宇宙觀測者\tTIER_7\t1\n",
+  "stderr": "",
+  "execution_time_ms": 1492
+}

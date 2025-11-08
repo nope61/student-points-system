@@ -1,0 +1,9 @@
+{
+  "query": "SELECT id, name, rewardType, rewardAmount FROM achievements WHERE id IN (15, 16, 17, 27, 28, 29, 38, 39) ORDER BY id",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3j77tHxRAXUK2sm.1005ffde53a1 --database drAgVG8JLbpCcntAxdJKe5 --execute SELECT id, name, rewardType, rewardAmount FROM achievements WHERE id IN (15, 16, 17, 27, 28, 29, 38, 39) ORDER BY id",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1542
+}

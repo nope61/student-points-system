@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE achievements SET rewardType = 'RAINBOW_STONE' WHERE name IN ('標準全圖鑑', '萬事通', '非凡大師', '星河領主')",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3j77tHxRAXUK2sm.1005ffde53a1 --database drAgVG8JLbpCcntAxdJKe5 --execute UPDATE achievements SET rewardType = 'RAINBOW_STONE' WHERE name IN ('標準全圖鑑', '萬事通', '非凡大師', '星河領主')",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1532
+}

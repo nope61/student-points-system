@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE achievements SET rewardType = 'GOLDEN_TALISMAN' WHERE rewardType = 'GOLDEN_KEY'",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3j77tHxRAXUK2sm.1005ffde53a1 --database drAgVG8JLbpCcntAxdJKe5 --execute UPDATE achievements SET rewardType = 'GOLDEN_TALISMAN' WHERE rewardType = 'GOLDEN_KEY'",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1501
+}

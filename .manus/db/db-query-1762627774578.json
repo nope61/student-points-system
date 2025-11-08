@@ -1,0 +1,34 @@
+{
+  "query": "SELECT id, name, rewardType, rewardAmount FROM achievements WHERE name LIKE '%標準全圖鑑%' OR name LIKE '%萬事通%' OR name LIKE '%非凡大師%' OR name LIKE '%星河領主%'",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3j77tHxRAXUK2sm.1005ffde53a1 --database drAgVG8JLbpCcntAxdJKe5 --execute SELECT id, name, rewardType, rewardAmount FROM achievements WHERE name LIKE '%標準全圖鑑%' OR name LIKE '%萬事通%' OR name LIKE '%非凡大師%' OR name LIKE '%星河領主%'",
+  "rows": [
+    {
+      "id": "60015",
+      "name": "萬事通",
+      "rewardType": "TIER_1",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60016",
+      "name": "非凡大師",
+      "rewardType": "TIER_2",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60017",
+      "name": "標準全圖鑑",
+      "rewardType": "TIER_3",
+      "rewardAmount": "1"
+    },
+    {
+      "id": "60027",
+      "name": "星河領主",
+      "rewardType": "TIER_4",
+      "rewardAmount": "10"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\trewardType\trewardAmount\n60015\t萬事通\tTIER_1\t1\n60016\t非凡大師\tTIER_2\t1\n60017\t標準全圖鑑\tTIER_3\t1\n60027\t星河領主\tTIER_4\t10\n",
+  "stderr": "",
+  "execution_time_ms": 1502
+}
