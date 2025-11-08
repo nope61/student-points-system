@@ -112,6 +112,9 @@ export const badges = mysqlTable("badges", {
   name: varchar("name", { length: 100 }).notNull(),
   description: text("description"),
   rarity: badgeRarityEnum.notNull(),
+  series: varchar("series", { length: 50 }),
+  badgeCode: varchar("badgeCode", { length: 20 }),
+  flavorText: text("flavorText"),
   imageUrl: varchar("imageUrl", { length: 500 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
