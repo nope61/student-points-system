@@ -55,6 +55,11 @@ export default function StudentProfile() {
     { enabled: !!studentId }
   );
   
+  const { data: gachaRecords, isLoading: gachaLoading } = trpc.gacha.getGachaHistory.useQuery(
+    { studentId: studentId!, limit: 50 },
+    { enabled: !!studentId }
+  );
+  
   const utils = trpc.useUtils();
   
   const updateNameMutation = trpc.students.updateName.useMutation({
@@ -436,6 +441,66 @@ export default function StudentProfile() {
                 </div>
               ) : (
                 <p className="text-center text-muted-foreground py-8">暫無抽獎記錄</p>
+              )}
+            </CardContent>
+          </Card>
+          
+          {/* 徽章抽獎記錄 */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5" />
+                徽章抽獎記錄
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {gachaRecords && gachaRecords.length > 0 ? (
+                <div className="space-y-3 max-h-96 overflow-y-auto">
+                  {gachaRecords.map((record: any) => {
+                    const rarityColors: Record<string, string> = {
+                      COMMON: "from-gray-400 to-gray-600",
+                      UNCOMMON: "from-green-400 to-green-600",
+                      RARE: "from-blue-400 to-blue-600",
+                      EPIC: "from-purple-400 to-purple-600",
+                      LEGENDARY: "from-yellow-400 to-yellow-600",
+                      MYTHICAL: "from-pink-400 to-pink-600",
+                      ONE_ABOVE_ALL: "from-red-500 to-orange-500",
+                    };
+                    const rarityNames: Record<string, string> = {
+                      COMMON: "普通",
+                      UNCOMMON: "非凡",
+                      RARE: "稀有",
+                      EPIC: "史詩",
+                      LEGENDARY: "傳說",
+                      MYTHICAL: "神話",
+                      ONE_ABOVE_ALL: "至高無上",
+                    };
+                    const keyTypeNames: Record<string, string> = {
+                      BRONZE: "銅鑰匙",
+                      SILVER: "銀鑰匙",
+                      GOLD: "金鑰匙",
+                    };
+                    return (
+                      <div
+                        key={record.id}
+                        className={`flex items-center justify-between p-3 bg-gradient-to-r ${rarityColors[record.rarity] || 'from-gray-400 to-gray-600'} rounded-lg text-white`}
+                      >
+                        <div className="flex-1">
+                          <p className="font-medium">{rarityNames[record.rarity] || record.rarity}</p>
+                          <p className="text-sm text-white/80">
+                            使用: {keyTypeNames[record.keyType] || record.keyType}
+                          </p>
+                          <p className="text-xs text-white/70">
+                            {new Date(record.createdAt).toLocaleString('zh-TW')}
+                          </p>
+                        </div>
+                        <Sparkles className="w-8 h-8 text-white/90" />
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-center text-muted-foreground py-8">暫無徽章抽獎記錄</p>
               )}
             </CardContent>
           </Card>
