@@ -297,12 +297,6 @@ export default function StudentProfile() {
               使用積分購買鑰匙，開啟抽獎獲得榮耀徽章！
             </p>
             <div className="flex gap-2 flex-wrap">
-              <Link href={`/key-shop/${studentId}`}>
-                <Button variant="secondary" size="sm" className="gap-1">
-                  <Key className="w-4 h-4" />
-                  鑰匙商店
-                </Button>
-              </Link>
               <Link href={`/gacha/${studentId}`}>
                 <Button variant="secondary" size="sm" className="gap-1">
                   <Sparkles className="w-4 h-4" />

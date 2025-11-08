@@ -1,10 +1,20 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
-import { Key, Home, Sparkles, ShoppingBag } from "lucide-react";
+import { Key, Home, Sparkles, Trophy, Coins, ShoppingCart } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Link, useLocation, useParams } from "wouter";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type Rarity = "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY" | "MYTHICAL" | "ONE_ABOVE_ALL";
 
@@ -28,6 +38,12 @@ const rarityNames: Record<Rarity, string> = {
   ONE_ABOVE_ALL: "至高無上",
 };
 
+const keyPrices = {
+  BRONZE: 100,
+  SILVER: 500,
+  GOLD: 2000,
+};
+
 export default function GachaPage() {
   const params = useParams();
   const [, navigate] = useLocation();
@@ -35,8 +51,11 @@ export default function GachaPage() {
   const [selectedKeyType, setSelectedKeyType] = useState<"BRONZE" | "SILVER" | "GOLD" | null>(null);
   const [pulling, setPulling] = useState(false);
   const [result, setResult] = useState<{ badge: any; rarity: Rarity } | null>(null);
+  const [buyDialogOpen, setBuyDialogOpen] = useState(false);
+  const [buyKeyType, setBuyKeyType] = useState<"BRONZE" | "SILVER" | "GOLD" | null>(null);
+  const [buyQuantity, setBuyQuantity] = useState("1");
 
-  const { data: student } = trpc.students.getById.useQuery(
+  const { data: student, refetch: refetchStudent } = trpc.students.getById.useQuery(
     { id: studentId! },
     { enabled: !!studentId }
   );
@@ -48,7 +67,6 @@ export default function GachaPage() {
 
   const pullGacha = trpc.gacha.pullGacha.useMutation({
     onSuccess: (data) => {
-      // Show animation
       setPulling(true);
       setTimeout(() => {
         setResult(data);
@@ -60,6 +78,19 @@ export default function GachaPage() {
     onError: (error) => {
       toast.error(`抽獎失敗: ${error.message}`);
       setPulling(false);
+    },
+  });
+
+  const purchaseKey = trpc.gacha.purchaseKey.useMutation({
+    onSuccess: (data) => {
+      toast.success(`購買成功！剩餘積分: ${data.newPoints}`);
+      refetchStudent();
+      refetchKeys();
+      setBuyDialogOpen(false);
+      setBuyQuantity("1");
+    },
+    onError: (error) => {
+      toast.error(`購買失敗: ${error.message}`);
     },
   });
 
@@ -81,7 +112,7 @@ export default function GachaPage() {
     
     const key = keys?.find((k) => k.keyType === keyType);
     if (!key || key.quantity < 1) {
-      toast.error("鑰匙不足");
+      toast.error("鑰匙不足，請先購買鑰匙");
       return;
     }
 
@@ -90,21 +121,45 @@ export default function GachaPage() {
     pullGacha.mutate({ studentId, keyType });
   };
 
+  const handleBuyKey = (keyType: "BRONZE" | "SILVER" | "GOLD") => {
+    setBuyKeyType(keyType);
+    setBuyDialogOpen(true);
+  };
+
+  const confirmPurchase = () => {
+    if (!buyKeyType || !studentId) return;
+    
+    const qty = parseInt(buyQuantity);
+    if (isNaN(qty) || qty < 1) {
+      toast.error("請輸入有效數量");
+      return;
+    }
+
+    purchaseKey.mutate({
+      studentId,
+      keyType: buyKeyType,
+      quantity: qty,
+    });
+  };
+
   const keyInfo = {
     BRONZE: {
       name: "銅之試煉",
       icon: "🔑",
       color: "from-amber-700 to-amber-900",
+      price: keyPrices.BRONZE,
     },
     SILVER: {
       name: "銀之榮光",
       icon: "🗝️",
       color: "from-gray-400 to-gray-600",
+      price: keyPrices.SILVER,
     },
     GOLD: {
       name: "金之傳奇",
       icon: "🔐",
       color: "from-yellow-400 to-yellow-600",
+      price: keyPrices.GOLD,
     },
   };
 
@@ -137,16 +192,14 @@ export default function GachaPage() {
             </Link>
             <h1 className="text-2xl font-bold text-purple-900">榮耀徽章抽獎</h1>
           </div>
-          <div className="flex items-center gap-2">
-            <Link href={`/key-shop/${studentId}`}>
-              <Button variant="outline" size="sm">
-                <ShoppingBag className="w-4 h-4 mr-2" />
-                購買鑰匙
-              </Button>
-            </Link>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 bg-yellow-100 px-4 py-2 rounded-full">
+              <Coins className="w-5 h-5 text-yellow-600" />
+              <span className="font-bold text-yellow-900">{student.currentPoints}</span>
+            </div>
             <Link href={`/badge-collection/${studentId}`}>
               <Button variant="outline" size="sm">
-                <Sparkles className="w-4 h-4 mr-2" />
+                <Trophy className="w-4 h-4 mr-2" />
                 徽章收藏
               </Button>
             </Link>
@@ -188,7 +241,7 @@ export default function GachaPage() {
 
         <div className="mb-8 text-center">
           <h2 className="text-3xl font-bold text-purple-900 mb-2">選擇抽獎池</h2>
-          <p className="text-gray-600">使用鑰匙開啟對應的抽獎池</p>
+          <p className="text-gray-600">使用積分購買鑰匙，或使用已有的鑰匙開啟抽獎</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -206,6 +259,14 @@ export default function GachaPage() {
                 </CardHeader>
                 <CardContent className="pt-6">
                   <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-600">鑰匙價格:</span>
+                      <div className="flex items-center gap-1">
+                        <Coins className="w-4 h-4 text-yellow-600" />
+                        <span className="font-bold text-lg">{info.price}</span>
+                      </div>
+                    </div>
+                    
                     <div className="flex items-center justify-between">
                       <span className="text-gray-600">持有鑰匙:</span>
                       <div className="flex items-center gap-1">
@@ -242,29 +303,86 @@ export default function GachaPage() {
                       )}
                     </div>
 
-                    <Button
-                      className="w-full"
-                      onClick={() => handlePull(keyType)}
-                      disabled={quantity < 1 || pulling}
-                    >
-                      <Sparkles className="w-4 h-4 mr-2" />
-                      {quantity < 1 ? "鑰匙不足" : "開始抽獎"}
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        className="flex-1"
+                        variant="outline"
+                        onClick={() => handleBuyKey(keyType)}
+                        disabled={student.currentPoints < info.price}
+                      >
+                        <ShoppingCart className="w-4 h-4 mr-2" />
+                        購買
+                      </Button>
+                      <Button
+                        className="flex-1"
+                        onClick={() => handlePull(keyType)}
+                        disabled={quantity < 1 || pulling}
+                      >
+                        <Sparkles className="w-4 h-4 mr-2" />
+                        {quantity < 1 ? "無鑰匙" : "抽獎"}
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
             );
           })}
         </div>
-
-        <div className="mt-8 text-center">
-          <Link href={`/key-shop/${studentId}`}>
-            <Button size="lg" variant="outline">
-              前往購買鑰匙
-            </Button>
-          </Link>
-        </div>
       </main>
+
+      {/* 購買鑰匙對話框 */}
+      <Dialog open={buyDialogOpen} onOpenChange={setBuyDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>購買 {buyKeyType && keyInfo[buyKeyType].name} 鑰匙</DialogTitle>
+            <DialogDescription>
+              請輸入購買數量
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div>
+              <Label htmlFor="quantity">數量</Label>
+              <Input
+                id="quantity"
+                type="number"
+                min="1"
+                value={buyQuantity}
+                onChange={(e) => setBuyQuantity(e.target.value)}
+              />
+            </div>
+            {buyKeyType && (
+              <div className="bg-gray-100 p-4 rounded-lg space-y-2">
+                <div className="flex justify-between">
+                  <span>單價:</span>
+                  <span className="font-bold">{keyInfo[buyKeyType].price} 積分</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>數量:</span>
+                  <span className="font-bold">{buyQuantity}</span>
+                </div>
+                <div className="flex justify-between text-lg border-t pt-2">
+                  <span>總計:</span>
+                  <span className="font-bold text-purple-600">
+                    {keyInfo[buyKeyType].price * parseInt(buyQuantity || "0")} 積分
+                  </span>
+                </div>
+                <div className="flex justify-between text-sm text-gray-600">
+                  <span>當前積分:</span>
+                  <span>{student.currentPoints}</span>
+                </div>
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBuyDialogOpen(false)}>
+              取消
+            </Button>
+            <Button onClick={confirmPurchase} disabled={purchaseKey.isPending}>
+              {purchaseKey.isPending ? "處理中..." : "確認購買"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
