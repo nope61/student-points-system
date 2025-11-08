@@ -502,8 +502,11 @@ export const appRouter = router({
         
         const randomBadge = badgesOfRarity[Math.floor(Math.random() * badgesOfRarity.length)];
         
-        // Add badge to student
-        await db.addStudentBadge(studentId, randomBadge.id);
+        // Determine badge quality (Lucky Mutation)
+        const quality = determineQuality();
+        
+        // Add badge to student with quality
+        await db.addStudentBadge(studentId, randomBadge.id, quality);
         
         // Record gacha history
         await db.addGachaHistory({
@@ -518,6 +521,7 @@ export const appRouter = router({
           success: true,
           badge: randomBadge,
           rarity,
+          quality,
         };
       }),
 
@@ -533,6 +537,88 @@ export const appRouter = router({
       .input(z.object({ studentId: z.number(), limit: z.number().optional() }))
       .query(async ({ input }) => {
         return await db.getGachaHistory(input.studentId, input.limit);
+      }),
+
+    // Craft badge: Standard -> Gold
+    craftGold: publicProcedure
+      .input(z.object({
+        studentId: z.number(),
+        badgeId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const { studentId, badgeId } = input;
+        
+        // Check if student has 10 standard badges
+        const standardBadge = await db.getStudentBadgeByQuality(studentId, badgeId, "STANDARD");
+        if (!standardBadge || standardBadge.quantity < 10) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: '需要10個標準徽章' });
+        }
+        
+        // Check if student has 1000 points
+        const student = await db.getStudentById(studentId);
+        if (!student || student.currentPoints < 1000) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: '積分不足（需要1000積分）' });
+        }
+        
+        // Deduct 10 standard badges
+        await db.updateStudentBadgeQuantity(studentId, badgeId, "STANDARD", standardBadge.quantity - 10);
+        
+        // Deduct 1000 points
+        await db.updateStudentPoints(
+          studentId,
+          student.currentPoints - 1000,
+          student.totalEarned,
+          student.totalSpent + 1000
+        );
+        
+        // Add 1 gold badge
+        await db.addStudentBadge(studentId, badgeId, "GOLD");
+        
+        return {
+          success: true,
+          newPoints: student.currentPoints - 1000,
+        };
+      }),
+
+    // Craft badge: Gold -> Rainbow
+    craftRainbow: publicProcedure
+      .input(z.object({
+        studentId: z.number(),
+        badgeId: z.number(),
+      }))
+      .mutation(async ({ input }) => {
+        const { studentId, badgeId } = input;
+        
+        // Check if student has 5 gold badges
+        const goldBadge = await db.getStudentBadgeByQuality(studentId, badgeId, "GOLD");
+        if (!goldBadge || goldBadge.quantity < 5) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: '需要5個金色徽章' });
+        }
+        
+        // Check if student has 5000 points
+        const student = await db.getStudentById(studentId);
+        if (!student || student.currentPoints < 5000) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: '積分不足（需要5000積分）' });
+        }
+        
+        // Deduct 5 gold badges
+        await db.updateStudentBadgeQuantity(studentId, badgeId, "GOLD", goldBadge.quantity - 5);
+        
+        // Deduct 5000 points
+        await db.updateStudentPoints(
+          studentId,
+          student.currentPoints - 5000,
+          student.totalEarned,
+          student.totalSpent + 5000
+        );
+        
+        // Add 1 rainbow badge
+        await db.addStudentBadge(studentId, badgeId, "RAINBOW");
+        
+        return {
+          success: true,
+          newPoints: student.currentPoints - 5000,
+        };
       }),
   }),
 
@@ -601,4 +687,20 @@ function determineRarity(keyType: "BRONZE" | "SILVER" | "GOLD"): "COMMON" | "UNC
   
   // Fallback (should never reach here)
   return pool[0].rarity;
+}
+
+// Helper function to determine badge quality (Lucky Mutation)
+function determineQuality(): "STANDARD" | "GOLD" | "ASTRAL" {
+  const random = Math.random();
+  
+  // 0.1% chance for ASTRAL
+  if (random < 0.001) {
+    return "ASTRAL";
+  }
+  // 5% chance for GOLD
+  if (random < 0.051) {
+    return "GOLD";
+  }
+  // 94.9% chance for STANDARD
+  return "STANDARD";
 }

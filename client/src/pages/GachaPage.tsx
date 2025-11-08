@@ -50,7 +50,7 @@ export default function GachaPage() {
   const studentId = params.studentId ? parseInt(params.studentId) : null;
   const [selectedKeyType, setSelectedKeyType] = useState<"BRONZE" | "SILVER" | "GOLD" | null>(null);
   const [pulling, setPulling] = useState(false);
-  const [result, setResult] = useState<{ badge: any; rarity: Rarity } | null>(null);
+  const [result, setResult] = useState<{ badge: any; rarity: Rarity; quality?: "STANDARD" | "GOLD" | "RAINBOW" | "ASTRAL" } | null>(null);
   const [buyDialogOpen, setBuyDialogOpen] = useState(false);
   const [buyKeyType, setBuyKeyType] = useState<"BRONZE" | "SILVER" | "GOLD" | null>(null);
   const [buyQuantity, setBuyQuantity] = useState("1");
@@ -287,8 +287,23 @@ export default function GachaPage() {
                   <div className="text-6xl mb-4 animate-bounce">🏆</div>
                   <h3 className="text-2xl font-bold mb-2">{result.badge.name}</h3>
                   <p className="text-sm opacity-90 mb-2">{result.badge.description}</p>
-                  <div className="inline-block bg-white/20 px-4 py-1 rounded-full">
-                    <span className="font-bold">{rarityNames[result.rarity]}</span>
+                  <div className="flex items-center justify-center gap-2 flex-wrap">
+                    <div className="inline-block bg-white/20 px-4 py-1 rounded-full">
+                      <span className="font-bold">{rarityNames[result.rarity]}</span>
+                    </div>
+                    {result.quality && result.quality !== "STANDARD" && (
+                      <div className={`inline-block px-4 py-1 rounded-full ${
+                        result.quality === "GOLD" ? "bg-yellow-400 text-yellow-900" :
+                        result.quality === "ASTRAL" ? "bg-purple-500 text-white animate-pulse" :
+                        "bg-gradient-to-r from-red-500 to-purple-500 text-white"
+                      }`}>
+                        <span className="font-bold">
+                          {result.quality === "GOLD" ? "✨ 金色" :
+                           result.quality === "ASTRAL" ? "🌟 星塵" :
+                           "🌈 彩虹"}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

@@ -305,6 +305,7 @@ export async function getStudentBadges(studentId: number) {
   const result = await db.select({
     id: studentBadges.id,
     badgeId: studentBadges.badgeId,
+    quality: studentBadges.quality,
     quantity: studentBadges.quantity,
     obtainedAt: studentBadges.obtainedAt,
     badgeName: badges.name,
@@ -320,16 +321,17 @@ export async function getStudentBadges(studentId: number) {
   return result;
 }
 
-export async function addStudentBadge(studentId: number, badgeId: number) {
+export async function addStudentBadge(studentId: number, badgeId: number, quality: "STANDARD" | "GOLD" | "RAINBOW" | "ASTRAL" = "STANDARD") {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   
-  // Check if student already has this badge
+  // Check if student already has this badge with the same quality
   const { and } = await import("drizzle-orm");
   const existing = await db.select().from(studentBadges)
     .where(and(
       eq(studentBadges.studentId, studentId),
-      eq(studentBadges.badgeId, badgeId)
+      eq(studentBadges.badgeId, badgeId),
+      eq(studentBadges.quality, quality)
     ))
     .limit(1);
   
@@ -339,12 +341,57 @@ export async function addStudentBadge(studentId: number, badgeId: number) {
       .set({ quantity: existing[0].quantity + 1 })
       .where(eq(studentBadges.id, existing[0].id));
   } else {
-    // Add new badge
+    // Add new badge with quality
     await db.insert(studentBadges).values({
       studentId,
       badgeId,
+      quality,
       quantity: 1,
     });
+  }
+}
+
+// Get student badge by quality
+export async function getStudentBadgeByQuality(studentId: number, badgeId: number, quality: "STANDARD" | "GOLD" | "RAINBOW" | "ASTRAL") {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { and } = await import("drizzle-orm");
+  const result = await db.select().from(studentBadges)
+    .where(and(
+      eq(studentBadges.studentId, studentId),
+      eq(studentBadges.badgeId, badgeId),
+      eq(studentBadges.quality, quality)
+    ))
+    .limit(1);
+  
+  return result.length > 0 ? result[0] : null;
+}
+
+// Update student badge quantity
+export async function updateStudentBadgeQuantity(studentId: number, badgeId: number, quality: "STANDARD" | "GOLD" | "RAINBOW" | "ASTRAL", newQuantity: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { and } = await import("drizzle-orm");
+  
+  if (newQuantity <= 0) {
+    // Delete the badge if quantity is 0 or less
+    await db.delete(studentBadges)
+      .where(and(
+        eq(studentBadges.studentId, studentId),
+        eq(studentBadges.badgeId, badgeId),
+        eq(studentBadges.quality, quality)
+      ));
+  } else {
+    // Update quantity
+    await db.update(studentBadges)
+      .set({ quantity: newQuantity })
+      .where(and(
+        eq(studentBadges.studentId, studentId),
+        eq(studentBadges.badgeId, badgeId),
+        eq(studentBadges.quality, quality)
+      ));
   }
 }
 
@@ -405,6 +452,7 @@ export async function getStudentBadgeCollection(studentId: number) {
   // Get student's collected badges
   const collectedBadges = await db.select({
     badgeId: studentBadges.badgeId,
+    quality: studentBadges.quality,
     quantity: studentBadges.quantity,
     obtainedAt: studentBadges.obtainedAt,
   }).from(studentBadges).where(eq(studentBadges.studentId, studentId));

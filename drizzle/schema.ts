@@ -123,10 +123,19 @@ export type Badge = typeof badges.$inferSelect;
 export type InsertBadge = typeof badges.$inferInsert;
 
 // Student badges - tracks which badges each student owns
+// Badge quality enum
+export const badgeQualityEnum = mysqlEnum("badgeQuality", [
+  "STANDARD",
+  "GOLD",
+  "RAINBOW",
+  "ASTRAL",
+]);
+
 export const studentBadges = mysqlTable("studentBadges", {
   id: int("id").autoincrement().primaryKey(),
   studentId: int("studentId").notNull(),
   badgeId: int("badgeId").notNull(),
+  quality: badgeQualityEnum.default("STANDARD").notNull(),
   quantity: int("quantity").default(1).notNull(),
   obtainedAt: timestamp("obtainedAt").defaultNow().notNull(),
 });

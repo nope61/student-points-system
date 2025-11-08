@@ -1,0 +1,1 @@
+ALTER TABLE `studentBadges` ADD `badgeQuality` enum('STANDARD','GOLD','RAINBOW','ASTRAL') DEFAULT 'STANDARD' NOT NULL;

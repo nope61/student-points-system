@@ -43,6 +43,13 @@
       "when": 1762593829119,
       "tag": "0005_brown_paladin",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1762596249925,
+      "tag": "0006_neat_roulette",
+      "breakpoints": true
     }
   ]
 }

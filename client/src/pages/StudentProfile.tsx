@@ -321,6 +321,12 @@ export default function StudentProfile() {
                   排行榜
                 </Button>
               </Link>
+              <Link href={`/student/${studentId}/crafting`}>
+                <Button variant="secondary" size="sm" className="gap-1">
+                  <Sparkles className="w-4 h-4" />
+                  合成工坊
+                </Button>
+              </Link>
             </div>
           </CardContent>
         </Card>

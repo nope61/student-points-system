@@ -28,6 +28,22 @@ const rarityNames: Record<Rarity, string> = {
   ONE_ABOVE_ALL: "至高無上",
 };
 
+type Quality = "STANDARD" | "GOLD" | "RAINBOW" | "ASTRAL";
+
+const qualityBorders: Record<Quality, string> = {
+  STANDARD: "border-2 border-transparent",
+  GOLD: "border-4 border-yellow-400 shadow-lg shadow-yellow-400/50",
+  RAINBOW: "border-4 border-transparent bg-gradient-to-r from-red-500 via-yellow-500 via-green-500 via-blue-500 to-purple-500 p-[4px]",
+  ASTRAL: "border-4 border-purple-500 shadow-xl shadow-purple-500/70 animate-pulse",
+};
+
+const qualityNames: Record<Quality, string> = {
+  STANDARD: "標準",
+  GOLD: "金色",
+  RAINBOW: "彩虹",
+  ASTRAL: "星塵",
+};
+
 const rarityOrder: Rarity[] = ["ONE_ABOVE_ALL", "MYTHICAL", "LEGENDARY", "EPIC", "RARE", "UNCOMMON", "COMMON"];
 
 export default function BadgeCollection() {
@@ -159,24 +175,38 @@ export default function BadgeCollection() {
                     <h2 className="text-xl font-bold">{rarityNames[rarity]}</h2>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {rarityBadges.map((badge) => (
-                      <Card key={badge.id} className="hover:shadow-lg transition-shadow">
-                        <CardHeader className={`bg-gradient-to-br ${rarityColors[rarity as Rarity]} text-white`}>
-                          <div className="flex items-center justify-between">
-                            <CardTitle className="text-lg">{badge.badgeName}</CardTitle>
-                            <div className="bg-white/20 px-3 py-1 rounded-full">
-                              <span className="font-bold">x{badge.quantity}</span>
-                            </div>
-                          </div>
-                        </CardHeader>
-                        <CardContent className="pt-4">
-                          <p className="text-sm text-gray-600">{badge.badgeDescription}</p>
-                          <p className="text-xs text-gray-400 mt-2">
-                            獲得時間: {new Date(badge.obtainedAt).toLocaleDateString('zh-TW')}
-                          </p>
-                        </CardContent>
-                      </Card>
-                    ))}
+                    {rarityBadges.map((badge) => {
+                      const quality = (badge.quality || "STANDARD") as Quality;
+                      const isRainbow = quality === "RAINBOW";
+                      
+                      return (
+                        <div key={badge.id} className={`rounded-lg ${qualityBorders[quality]}`}>
+                          <Card className={`hover:shadow-lg transition-shadow ${isRainbow ? 'bg-white' : ''} border-0`}>
+                            <CardHeader className={`bg-gradient-to-br ${rarityColors[rarity as Rarity]} text-white relative`}>
+                              <div className="flex items-center justify-between">
+                                <div className="flex-1">
+                                  <CardTitle className="text-lg">{badge.badgeName}</CardTitle>
+                                  {quality !== "STANDARD" && (
+                                    <div className="text-xs mt-1 bg-white/30 px-2 py-0.5 rounded inline-block">
+                                      {qualityNames[quality]}
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="bg-white/20 px-3 py-1 rounded-full">
+                                  <span className="font-bold">x{badge.quantity}</span>
+                                </div>
+                              </div>
+                            </CardHeader>
+                            <CardContent className="pt-4">
+                              <p className="text-sm text-gray-600">{badge.badgeDescription}</p>
+                              <p className="text-xs text-gray-400 mt-2">
+                                獲得時間: {new Date(badge.obtainedAt).toLocaleDateString('zh-TW')}
+                              </p>
+                            </CardContent>
+                          </Card>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               );
