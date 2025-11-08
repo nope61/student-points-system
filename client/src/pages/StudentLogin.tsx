@@ -44,13 +44,13 @@ export default function StudentLogin() {
               返回首頁
             </Button>
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-bold text-green-900 mb-2">{APP_TITLE}</h1>
+          <h1 className="text-3xl font-bold text-green-900 mb-2">{APP_TITLE}</h1>
           <p className="text-muted-foreground">學生登入</p>
         </div>
 
         <Card className="border-2 border-green-200 shadow-xl">
           <CardHeader className="bg-gradient-to-r from-green-500 to-teal-500 text-white">
-            <CardTitle className="text-xl sm:text-2xl flex items-center gap-2">
+            <CardTitle className="text-2xl flex items-center gap-2">
               <LogIn className="w-6 h-6" />
               學生登入
             </CardTitle>

@@ -1,0 +1,70 @@
+{
+  "query": "SELECT * FROM rewards LIMIT 5",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3j77tHxRAXUK2sm.1005ffde53a1 --database drAgVG8JLbpCcntAxdJKe5 --execute SELECT * FROM rewards LIMIT 5",
+  "rows": [
+    {
+      "id": "1",
+      "code": "T1_CHOCOLATE",
+      "name": "1份【朱古力】",
+      "description": "Tier 1獎品：朱古力一份",
+      "tier": "1",
+      "requiredKeys": "0",
+      "imageUrl": "NULL",
+      "stock": "-1",
+      "available": "1",
+      "createdAt": "2025-11-08 12:41:24"
+    },
+    {
+      "id": "2",
+      "code": "T1_DRINK",
+      "name": "1罐【飲品】",
+      "description": "Tier 1獎品：飲品一罐",
+      "tier": "1",
+      "requiredKeys": "0",
+      "imageUrl": "NULL",
+      "stock": "-1",
+      "available": "1",
+      "createdAt": "2025-11-08 12:41:24"
+    },
+    {
+      "id": "3",
+      "code": "T1_PENCIL",
+      "name": "1支【學園訂製原子筆】",
+      "description": "Tier 1獎品：學園訂製原子筆一支",
+      "tier": "1",
+      "requiredKeys": "0",
+      "imageUrl": "NULL",
+      "stock": "-1",
+      "available": "1",
+      "createdAt": "2025-11-08 12:41:25"
+    },
+    {
+      "id": "4",
+      "code": "T1_PAINT_BELT",
+      "name": "1個【塗改帶】",
+      "description": "Tier 1獎品：塗改帶一個",
+      "tier": "1",
+      "requiredKeys": "0",
+      "imageUrl": "NULL",
+      "stock": "-1",
+      "available": "1",
+      "createdAt": "2025-11-08 12:41:25"
+    },
+    {
+      "id": "5",
+      "code": "T1_FILE_CLIP",
+      "name": "1個【文件夾】",
+      "description": "Tier 1獎品：文件夾一個",
+      "tier": "1",
+      "requiredKeys": "0",
+      "imageUrl": "NULL",
+      "stock": "-1",
+      "available": "1",
+      "createdAt": "2025-11-08 12:41:25"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcode\tname\tdescription\ttier\trequiredKeys\timageUrl\tstock\tavailable\tcreatedAt\n1\tT1_CHOCOLATE\t1份【朱古力】\tTier 1獎品：朱古力一份\t1\t0\tNULL\t-1\t1\t2025-11-08 12:41:24\n2\tT1_DRINK\t1罐【飲品】\tTier 1獎品：飲品一罐\t1\t0\tNULL\t-1\t1\t2025-11-08 12:41:24\n3\tT1_PENCIL\t1支【學園訂製原子筆】\tTier 1獎品：學園訂製原子筆一支\t1\t0\tNULL\t-1\t1\t2025-11-08 12:41:25\n4\tT1_PAINT_BELT\t1個【塗改帶】\tTier 1獎品：塗改帶一個\t1\t0\tNULL\t-1\t1\t2025-11-08 12:41:25\n5\tT1_FILE_CLIP\t1個【文件夾】\tTier 1獎品：文件夾一個\t1\t0\tNULL\t-1\t1\t2025-11-08 12:41:25\n",
+  "stderr": "",
+  "execution_time_ms": 1595
+}

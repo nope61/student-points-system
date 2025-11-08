@@ -1,0 +1,8 @@
+{
+  "query": "SELECT \n  a.id,\n  a.code,\n  a.name,\n  a.description,\n  a.category,\n  a.conditionType,\n  a.conditionValue as targetValue,\n  a.conditionData,\n  a.rewardLevel,\n  a.rewardType,\n  a.rewardAmount,\n  a.rewardData,\n  COALESCE(sa.currentProgress, 0) as currentProgress,\n  COALESCE(sa.isCompleted, 0) as isCompleted,\n  sa.completedAt\nFROM achievements a\nLEFT JOIN studentAchievements sa ON a.id = sa.achievementId AND sa.studentId = 1\nORDER BY a.category, a.id\nLIMIT 5",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3j77tHxRAXUK2sm.1005ffde53a1 --database drAgVG8JLbpCcntAxdJKe5 --execute SELECT \n  a.id,\n  a.code,\n  a.name,\n  a.description,\n  a.category,\n  a.conditionType,\n  a.conditionValue as targetValue,\n  a.conditionData,\n  a.rewardLevel,\n  a.rewardType,\n  a.rewardAmount,\n  a.rewardData,\n  COALESCE(sa.currentProgress, 0) as currentProgress,\n  COALESCE(sa.isCompleted, 0) as isCompleted,\n  sa.completedAt\nFROM achievements a\nLEFT JOIN studentAchievements sa ON a.id = sa.achievementId AND sa.studentId = 1\nORDER BY a.category, a.id\nLIMIT 5",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'sa.currentprogress' in 'field list'"
+  ]
+}

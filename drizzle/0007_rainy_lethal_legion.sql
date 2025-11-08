@@ -1,1 +1,0 @@
-ALTER TABLE `studentKeys` ADD `keyQuality` enum('STANDARD','GOLD','ASTRAL','RAINBOW') DEFAULT 'STANDARD' NOT NULL;

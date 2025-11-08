@@ -1,0 +1,8 @@
+{
+  "query": "SELECT * FROM physicalRewards ORDER BY tier LIMIT 10",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3j77tHxRAXUK2sm.1005ffde53a1 --database drAgVG8JLbpCcntAxdJKe5 --execute SELECT * FROM physicalRewards ORDER BY tier LIMIT 10",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1146 (42S02) at line 1: Table 'dragvg8jlbpccntaxdjke5.physicalRewards' doesn't exist"
+  ]
+}
