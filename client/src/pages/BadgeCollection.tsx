@@ -133,7 +133,7 @@ export default function BadgeCollection() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-gray-600">收藏進度</p>
-                    <p className="text-3xl font-bold text-green-900">{uniqueBadges}/28</p>
+                    <p className="text-3xl font-bold text-green-900">{uniqueBadges}/56</p>
                   </div>
                   <div className="text-2xl">📊</div>
                 </div>
