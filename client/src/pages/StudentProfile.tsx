@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_TITLE } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { Loader2, Home, ArrowLeft, TrendingUp, Award, History, Edit, Key, Sparkles, Trophy } from "lucide-react";
+import { Loader2, Home, ArrowLeft, TrendingUp, Award, History, Edit, Key, Sparkles, Trophy, Book } from "lucide-react";
 import { Link, useParams } from "wouter";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -307,6 +307,12 @@ export default function StudentProfile() {
                 <Button variant="secondary" size="sm" className="gap-1">
                   <Trophy className="w-4 h-4" />
                   徽章收藏
+                </Button>
+              </Link>
+              <Link href={`/badge-encyclopedia/${studentId}`}>
+                <Button variant="secondary" size="sm" className="gap-1">
+                  <Book className="w-4 h-4" />
+                  徽章圖鑑
                 </Button>
               </Link>
             </div>

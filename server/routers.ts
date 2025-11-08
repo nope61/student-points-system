@@ -417,6 +417,13 @@ export const appRouter = router({
         return await db.getStudentKeys(input.studentId);
       }),
 
+    // Get student's badge collection (for encyclopedia)
+    getBadgeCollection: publicProcedure
+      .input(z.object({ studentId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getStudentBadgeCollection(input.studentId);
+      }),
+
     // Purchase keys with points
     purchaseKey: publicProcedure
       .input(z.object({

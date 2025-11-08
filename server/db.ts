@@ -393,3 +393,40 @@ export async function updateStudentFragments(studentId: number, fragmentCount: n
     });
   }
 }
+
+// Get student badge collection status (for badge encyclopedia)
+export async function getStudentBadgeCollection(studentId: number) {
+  const db = await getDb();
+  if (!db) return { badges: [], stats: { total: 0, collected: 0, percentage: 0 } };
+  
+  // Get all badges
+  const allBadges = await db.select().from(badges).orderBy(badges.rarity, badges.id);
+  
+  // Get student's collected badges
+  const collectedBadges = await db.select({
+    badgeId: studentBadges.badgeId,
+    quantity: studentBadges.quantity,
+    obtainedAt: studentBadges.obtainedAt,
+  }).from(studentBadges).where(eq(studentBadges.studentId, studentId));
+  
+  // Create a map for quick lookup
+  const collectedMap = new Map(collectedBadges.map(b => [b.badgeId, b]));
+  
+  // Combine data
+  const badgeCollection = allBadges.map(badge => ({
+    ...badge,
+    collected: collectedMap.has(badge.id),
+    quantity: collectedMap.get(badge.id)?.quantity || 0,
+    obtainedAt: collectedMap.get(badge.id)?.obtainedAt || null,
+  }));
+  
+  // Calculate stats
+  const total = allBadges.length;
+  const collected = collectedBadges.length;
+  const percentage = total > 0 ? Math.round((collected / total) * 100) : 0;
+  
+  return {
+    badges: badgeCollection,
+    stats: { total, collected, percentage },
+  };
+}
