@@ -163,11 +163,30 @@ export default function RewardsPage() {
               <div className="space-y-2">
                 {redemptions.map((record: any) => (
                   <div key={record.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                    <div>
+                    <div className="flex-1">
                       <p className="font-semibold">{record.rewardName}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {new Date(record.createdAt).toLocaleString('zh-TW')}
-                      </p>
+                      <div className="flex items-center gap-3 mt-1">
+                        <p className="text-sm text-muted-foreground">
+                          {new Date(record.createdAt).toLocaleString('zh-TW')}
+                        </p>
+                        <div className="flex items-center gap-1">
+                          {record.goldenTalismansCost > 0 ? (
+                            <>
+                              <Key className="w-4 h-4 text-yellow-500" />
+                              <span className="text-sm font-medium text-yellow-600">
+                                {record.goldenTalismansCost} 金符
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <Trophy className="w-4 h-4 text-pink-500" />
+                              <span className="text-sm font-medium text-pink-600">
+                                {record.rainbowStonesCost} 彩石
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
                     </div>
                     <Badge>{record.status}</Badge>
                   </div>

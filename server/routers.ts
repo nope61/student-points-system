@@ -918,7 +918,7 @@ export const appRouter = router({
       .input(z.object({ studentId: z.number() }))
       .query(async ({ input }) => {
         const results = await db.execute(`
-          SELECT rr.*, r.name as rewardName
+          SELECT rr.*, r.name as rewardName, r.goldenTalismansCost, r.rainbowStonesCost
           FROM rewardRedemptions rr
           JOIN rewards r ON rr.rewardId = r.id
           WHERE rr.studentId = ${input.studentId}
