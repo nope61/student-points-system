@@ -1,0 +1,1 @@
+ALTER TABLE `students` ADD `goldenKeys` int DEFAULT 0 NOT NULL;

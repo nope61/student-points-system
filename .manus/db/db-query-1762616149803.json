@@ -1,0 +1,31 @@
+{
+  "query": "SHOW CREATE TABLE achievements",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3j77tHxRAXUK2sm.1005ffde53a1 --database drAgVG8JLbpCcntAxdJKe5 --execute SHOW CREATE TABLE achievements",
+  "rows": [
+    {
+      "Table": "achievements",
+      "Create Table": "CREATE TABLE `achievements` ("
+    }
+  ],
+  "messages": [
+    "  `id` int(11) NOT NULL AUTO_INCREMENT,",
+    "  `code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,",
+    "  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,",
+    "  `description` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,",
+    "  `category` enum('COLLECTOR','CONNOISSEUR','MILESTONE','ULTIMATE_LEGEND') COLLATE utf8mb4_unicode_ci NOT NULL,",
+    "  `conditionType` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,",
+    "  `conditionValue` int(11) NOT NULL,",
+    "  `conditionData` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,",
+    "  `rewardLevel` int(11) NOT NULL,",
+    "  `rewardType` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,",
+    "  `rewardAmount` int(11) NOT NULL,",
+    "  `rewardData` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,",
+    "  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,",
+    "  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */,",
+    "  UNIQUE KEY `code` (`code`)",
+    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=60001"
+  ],
+  "stdout": "Table\tCreate Table\nachievements\tCREATE TABLE `achievements` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `description` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `category` enum('COLLECTOR','CONNOISSEUR','MILESTONE','ULTIMATE_LEGEND') COLLATE utf8mb4_unicode_ci NOT NULL,\n  `conditionType` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `conditionValue` int(11) NOT NULL,\n  `conditionData` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `rewardLevel` int(11) NOT NULL,\n  `rewardType` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `rewardAmount` int(11) NOT NULL,\n  `rewardData` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */,\n  UNIQUE KEY `code` (`code`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=60001\n",
+  "stderr": "",
+  "execution_time_ms": 1508
+}

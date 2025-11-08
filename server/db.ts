@@ -758,3 +758,23 @@ export function shouldCreateAnnouncement(
   
   return false;
 }
+
+/**
+ * Execute raw SQL query
+ * @param query - SQL query string
+ * @returns Query results
+ */
+export async function execute(query: string): Promise<any[]> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  
+  try {
+    const result = await db.execute(sql.raw(query));
+    return result[0] as any[];
+  } catch (error) {
+    console.error("[Database] Execute error:", error);
+    throw error;
+  }
+}

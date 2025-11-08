@@ -305,3 +305,20 @@
 - [x] 在App.tsx中添加路由
 - [x] 在routers.ts中添加achievements和rewards API
 - [ ] 修復TypeScript錯誤並測試完整流程
+
+## 修復成就系統並重新設計獎勵
+### 1. 修復成就系統API錯誤
+- [x] 修復routers.ts中的TypeScript錯誤（goldenKeys屬性）
+- [x] 在db.ts中添加execute方法
+- [x] 添加goldenKeys欄位到students表
+- [x] 測試achievements API能正常返回數據
+
+### 2. 根據文件重新設計成就系統
+- [x] 清空現有achievements表數據
+- [x] 創建新的成就數據（4個類別，共39個成就））
+  - [ ] 收藏家系列（15個成就）
+  - [ ] 鑑賞家系列（12個成就）
+  - [ ] 里程碑系列（7個成就）
+  - [ ] 終極傳說系列（3個成就）
+- [ ] 更新獎勵類型（積分、鑰匙、實體獎勵）
+- [ ] 測試成就頁面顯示
