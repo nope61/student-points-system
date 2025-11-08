@@ -1,0 +1,22 @@
+{
+  "query": "SELECT * FROM rewards LIMIT 1",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3j77tHxRAXUK2sm.1005ffde53a1 --database drAgVG8JLbpCcntAxdJKe5 --execute SELECT * FROM rewards LIMIT 1",
+  "rows": [
+    {
+      "id": "1",
+      "code": "T1_CHOCOLATE",
+      "name": "1份【朱古力】",
+      "description": "Tier 1獎品：朱古力一份",
+      "tier": "1",
+      "requiredKeys": "0",
+      "imageUrl": "NULL",
+      "stock": "-1",
+      "available": "1",
+      "createdAt": "2025-11-08 12:41:24"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcode\tname\tdescription\ttier\trequiredKeys\timageUrl\tstock\tavailable\tcreatedAt\n1\tT1_CHOCOLATE\t1份【朱古力】\tTier 1獎品：朱古力一份\t1\t0\tNULL\t-1\t1\t2025-11-08 12:41:24\n",
+  "stderr": "",
+  "execution_time_ms": 1605
+}

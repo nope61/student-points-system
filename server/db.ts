@@ -778,3 +778,124 @@ export async function execute(query: string): Promise<any[]> {
     throw error;
   }
 }
+
+/**
+ * Check and update student achievements based on their current progress
+ * Returns list of newly completed achievements
+ * @param studentId - Student ID
+ * @returns Array of newly completed achievement objects
+ */
+export async function checkAndUpdateAchievements(studentId: number): Promise<any[]> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot check achievements: database not available");
+    return [];
+  }
+
+  try {
+    // Get student's current stats
+    const studentStats = await db.execute(sql.raw(`
+      SELECT 
+        (SELECT COUNT(DISTINCT badgeId) FROM studentBadges WHERE studentId = ${studentId}) as badgeCount,
+        (SELECT COUNT(*) FROM lotteryRecords WHERE studentId = ${studentId}) as gachaCount,
+        (SELECT SUM(points) FROM pointsHistory WHERE studentId = ${studentId} AND changeType = 'EARN') as totalPointsEarned,
+        (SELECT COUNT(DISTINCT badgeId) FROM studentBadges WHERE studentId = ${studentId} AND quality = 'GOLD') as goldBadgeCount,
+        (SELECT COUNT(DISTINCT badgeId) FROM studentBadges WHERE studentId = ${studentId} AND quality = 'RAINBOW') as rainbowBadgeCount,
+        (SELECT COUNT(DISTINCT badgeId) FROM studentBadges WHERE studentId = ${studentId} AND quality = 'ASTRAL') as astralBadgeCount
+    `));
+
+    const stats = (studentStats[0] as any[])[0];
+    
+    // Get all achievements
+    const allAchievements = await db.execute(sql.raw(`
+      SELECT id, code, name, description, category, conditionType, conditionValue, rewardLevel, rewardType, rewardAmount
+      FROM achievements
+    `));
+
+    // Get student's current achievement progress
+    const studentAchievements = await db.execute(sql.raw(`
+      SELECT achievementId, progress, completed
+      FROM studentAchievements
+      WHERE studentId = ${studentId}
+    `));
+
+    const achievementMap = new Map();
+    (studentAchievements[0] as any[]).forEach((sa: any) => {
+      achievementMap.set(sa.achievementId, sa);
+    });
+
+    const newlyCompleted = [];
+
+    // Check each achievement
+    for (const achievement of (allAchievements[0] as any[])) {
+      const studentAch = achievementMap.get(achievement.id);
+      const isCompleted = studentAch?.completed === 1;
+
+      // Skip if already completed
+      if (isCompleted) continue;
+
+      let currentProgress = 0;
+      let shouldComplete = false;
+
+      // Calculate progress based on condition type
+      switch (achievement.conditionType) {
+        case 'BADGE_COUNT':
+          currentProgress = stats.badgeCount || 0;
+          break;
+        case 'GACHA_COUNT':
+          currentProgress = stats.gachaCount || 0;
+          break;
+        case 'GOLD_COUNT':
+          currentProgress = stats.goldBadgeCount || 0;
+          break;
+        case 'RAINBOW_COUNT':
+          currentProgress = stats.rainbowBadgeCount || 0;
+          break;
+        case 'ASTRAL_COUNT':
+          currentProgress = stats.astralBadgeCount || 0;
+          break;
+        default:
+          // For other condition types, keep existing progress
+          currentProgress = studentAch?.progress || 0;
+      }
+
+      // Check if achievement should be completed
+      shouldComplete = currentProgress >= achievement.conditionValue;
+
+      // Update or insert student achievement
+      if (studentAch) {
+        // Update existing record
+        if (shouldComplete && !isCompleted) {
+          await db.execute(sql.raw(`
+            UPDATE studentAchievements
+            SET progress = ${currentProgress}, completed = 1, completedAt = NOW()
+            WHERE studentId = ${studentId} AND achievementId = ${achievement.id}
+          `));
+          
+          newlyCompleted.push(achievement);
+        } else if (currentProgress !== studentAch.progress) {
+          await db.execute(sql.raw(`
+            UPDATE studentAchievements
+            SET progress = ${currentProgress}
+            WHERE studentId = ${studentId} AND achievementId = ${achievement.id}
+          `));
+        }
+      } else {
+        // Insert new record
+        await db.execute(sql.raw(`
+          INSERT INTO studentAchievements (studentId, achievementId, progress, completed, completedAt)
+          VALUES (${studentId}, ${achievement.id}, ${currentProgress}, ${shouldComplete ? 1 : 0}, ${shouldComplete ? 'NOW()' : 'NULL'})
+        `));
+        
+        if (shouldComplete) {
+          newlyCompleted.push(achievement);
+        }
+      }
+    }
+
+    return newlyCompleted;
+  } catch (error) {
+    console.error("[Database] Check achievements error:", error);
+    return [];
+  }
+}

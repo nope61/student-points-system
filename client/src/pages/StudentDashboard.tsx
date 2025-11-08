@@ -10,6 +10,7 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Link, useLocation } from "wouter";
 import { Badge } from "@/components/ui/badge";
+import { AchievementUnlockModal } from "@/components/AchievementUnlockModal";
 import {
   Dialog,
   DialogContent,
@@ -69,6 +70,9 @@ export default function StudentDashboard() {
     },
   });
 
+  const [newAchievements, setNewAchievements] = useState<any[]>([]);
+  const [showAchievementModal, setShowAchievementModal] = useState(false);
+
   const drawLottery = trpc.lottery.drawForStudent.useMutation({
     onSuccess: (data: any) => {
       setPrizeResult(data.prize);
@@ -77,6 +81,12 @@ export default function StudentDashboard() {
       utils.lottery.history.invalidate();
       setLotteryDialogOpen(false);
       setPointsSpent("");
+      
+      // Show achievement unlock modal if any new achievements
+      if (data.newAchievements && data.newAchievements.length > 0) {
+        setNewAchievements(data.newAchievements);
+        setShowAchievementModal(true);
+      }
     },
     onError: (error: any) => {
       toast.error(`抽獎失敗: ${error.message}`);
@@ -470,6 +480,17 @@ export default function StudentDashboard() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Achievement Unlock Modal */}
+      {showAchievementModal && (
+        <AchievementUnlockModal
+          achievements={newAchievements}
+          onClose={() => {
+            setShowAchievementModal(false);
+            setNewAchievements([]);
+          }}
+        />
+      )}
     </div>
   );
 }
