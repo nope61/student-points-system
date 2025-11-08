@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, students, pointRecords, lotteryRecords, InsertStudent, InsertPointRecord, InsertLotteryRecord } from "../drizzle/schema";
+import { InsertUser, users, students, pointRecords, lotteryRecords, studentModificationHistory, InsertStudent, InsertPointRecord, InsertLotteryRecord, InsertStudentModificationHistory } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -182,6 +182,18 @@ export async function getStudentByNumber(studentNumber: string) {
 export async function updateStudentName(id: number, name: string) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
+  
+  // 獲取舊名字以記錄歷史
+  const student = await getStudentById(id);
+  if (student) {
+    await db.insert(studentModificationHistory).values({
+      studentId: id,
+      modificationType: "name",
+      oldValue: student.name,
+      newValue: name,
+    });
+  }
+  
   await db.update(students)
     .set({ name, updatedAt: new Date() })
     .where(eq(students.id, id));
@@ -190,7 +202,37 @@ export async function updateStudentName(id: number, name: string) {
 export async function updateStudentPassword(id: number, password: string) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
+  
+  // 獲取舊密碼以記錄歷史
+  const student = await getStudentById(id);
+  if (student) {
+    await db.insert(studentModificationHistory).values({
+      studentId: id,
+      modificationType: "password",
+      oldValue: student.password,
+      newValue: password,
+    });
+  }
+  
   await db.update(students)
     .set({ password, updatedAt: new Date() })
     .where(eq(students.id, id));
+}
+
+// Student modification history queries
+export async function getAllModificationHistory(limit = 100) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(studentModificationHistory)
+    .orderBy(desc(studentModificationHistory.createdAt))
+    .limit(limit);
+}
+
+export async function getModificationHistoryByStudent(studentId: number, limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(studentModificationHistory)
+    .where(eq(studentModificationHistory.studentId, studentId))
+    .orderBy(desc(studentModificationHistory.createdAt))
+    .limit(limit);
 }

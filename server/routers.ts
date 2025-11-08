@@ -63,6 +63,22 @@ export const appRouter = router({
         return await db.getStudentById(input.id);
       }),
     
+    getModificationHistory: publicProcedure
+      .query(async () => {
+        const history = await db.getAllModificationHistory();
+        const students = await db.getAllStudents();
+        
+        // 將歷史記錄與學生資料結合
+        return history.map(record => {
+          const student = students.find(s => s.id === record.studentId);
+          return {
+            ...record,
+            studentName: student?.name || '未知',
+            studentNumber: student?.studentNumber || '未知',
+          };
+        });
+      }),
+    
     create: protectedProcedure
       .input(z.object({
         name: z.string(),

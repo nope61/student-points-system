@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { APP_TITLE, getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { Loader2, Plus, Minus, Trophy, Home, CheckSquare, Square, Eye } from "lucide-react";
+import { Loader2, Plus, Minus, Trophy, Home, CheckSquare, Square, Eye, History } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Link } from "wouter";
@@ -187,8 +187,14 @@ export default function Students() {
                 <Home className="w-5 h-5" />
               </Button>
             </Link>
-            <h1 className="text-2xl font-bold text-indigo-900">{APP_TITLE}</h1>
+            <h1 className="text-2xl font-bold text-purple-900">{APP_TITLE}</h1>
           </div>
+          <Link href="/modification-history">
+            <Button variant="outline" className="gap-2">
+              <History className="w-4 h-4" />
+              修改歷史
+            </Button>
+          </Link>
           <div className="flex items-center gap-4">
             <span className="text-sm text-muted-foreground">歡迎，{user?.name}</span>
           </div>

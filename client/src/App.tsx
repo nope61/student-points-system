@@ -6,6 +6,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import StudentProfile from "./pages/StudentProfile";
+import ModificationHistory from "./pages/ModificationHistory";
 import Students from "./pages/Students";
 import Lottery from "./pages/Lottery";
 import StudentView from "./pages/StudentView";
@@ -22,6 +23,7 @@ function Router() {
       <Route path={"/student-view"} component={StudentView} />
       <Route path={"/student-login"} component={StudentLogin} />
       <Route path={"/student-dashboard"} component={StudentDashboard} />
+      <Route path={"/modification-history"} component={ModificationHistory} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

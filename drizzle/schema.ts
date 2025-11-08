@@ -72,3 +72,18 @@ export const lotteryRecords = mysqlTable("lotteryRecords", {
 
 export type LotteryRecord = typeof lotteryRecords.$inferSelect;
 export type InsertLotteryRecord = typeof lotteryRecords.$inferInsert;
+
+/**
+ * Student modification history table - tracks name and password changes
+ */
+export const studentModificationHistory = mysqlTable("studentModificationHistory", {
+  id: int("id").autoincrement().primaryKey(),
+  studentId: int("studentId").notNull(),
+  modificationType: mysqlEnum("modificationType", ["name", "password"]).notNull(),
+  oldValue: varchar("oldValue", { length: 200 }),
+  newValue: varchar("newValue", { length: 200 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type StudentModificationHistory = typeof studentModificationHistory.$inferSelect;
+export type InsertStudentModificationHistory = typeof studentModificationHistory.$inferInsert;
