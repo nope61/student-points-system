@@ -26,64 +26,8 @@
     {
       "idx": 3,
       "version": "5",
-      "when": 1762589586682,
-      "tag": "0003_equal_post",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "5",
-      "when": 1762590482314,
-      "tag": "0004_familiar_rage",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "5",
-      "when": 1762593829119,
-      "tag": "0005_brown_paladin",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "5",
-      "when": 1762596249925,
-      "tag": "0006_neat_roulette",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "5",
-      "when": 1762599212516,
-      "tag": "0007_rainy_lethal_legion",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "5",
-      "when": 1762601139887,
-      "tag": "0008_new_doctor_doom",
-      "breakpoints": true
-    },
-    {
-      "idx": 9,
-      "version": "5",
-      "when": 1762603451352,
-      "tag": "0009_melted_living_tribunal",
-      "breakpoints": true
-    },
-    {
-      "idx": 10,
-      "version": "5",
-      "when": 1762604010857,
-      "tag": "0010_goofy_shockwave",
-      "breakpoints": true
-    },
-    {
-      "idx": 11,
-      "version": "5",
-      "when": 1762604408647,
-      "tag": "0011_watery_cardiac",
+      "when": 1762614260063,
+      "tag": "0003_aberrant_master_chief",
       "breakpoints": true
     }
   ]
