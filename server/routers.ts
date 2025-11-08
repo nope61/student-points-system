@@ -673,6 +673,129 @@ export const appRouter = router({
           newPoints: student.currentPoints - 5000,
         };
       }),
+
+    // Craft key: Standard -> Gold
+    craftKeyToGold: publicProcedure
+      .input(z.object({
+        studentId: z.number(),
+        keyType: z.enum(["BRONZE", "SILVER", "GOLD"]),
+      }))
+      .mutation(async ({ input }) => {
+        const { studentId, keyType } = input;
+        
+        // Check if student has 5 standard keys
+        const standardKey = await db.getStudentKeyByTypeAndQuality(studentId, keyType, "STANDARD");
+        if (!standardKey || standardKey.quantity < 5) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: '需要5個標準鑰匙' });
+        }
+        
+        // Check if student has 500 points
+        const student = await db.getStudentById(studentId);
+        if (!student || student.currentPoints < 500) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: '積分不足（需要500積分）' });
+        }
+        
+        // Deduct 5 standard keys
+        await db.updateStudentKeyQuantityByQuality(studentId, keyType, "STANDARD", standardKey.quantity - 5);
+        
+        // Deduct 500 points
+        await db.updateStudentPoints(
+          studentId,
+          student.currentPoints - 500,
+          student.totalEarned,
+          student.totalSpent + 500
+        );
+        
+        // Add 1 gold key
+        await db.addStudentKey(studentId, keyType, "GOLD");
+        
+        return {
+          success: true,
+          newPoints: student.currentPoints - 500,
+        };
+      }),
+
+    // Craft key: Gold -> Astral
+    craftKeyToAstral: publicProcedure
+      .input(z.object({
+        studentId: z.number(),
+        keyType: z.enum(["BRONZE", "SILVER", "GOLD"]),
+      }))
+      .mutation(async ({ input }) => {
+        const { studentId, keyType } = input;
+        
+        // Check if student has 3 gold keys
+        const goldKey = await db.getStudentKeyByTypeAndQuality(studentId, keyType, "GOLD");
+        if (!goldKey || goldKey.quantity < 3) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: '需要3個金色鑰匙' });
+        }
+        
+        // Check if student has 2000 points
+        const student = await db.getStudentById(studentId);
+        if (!student || student.currentPoints < 2000) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: '積分不足（需要2000積分）' });
+        }
+        
+        // Deduct 3 gold keys
+        await db.updateStudentKeyQuantityByQuality(studentId, keyType, "GOLD", goldKey.quantity - 3);
+        
+        // Deduct 2000 points
+        await db.updateStudentPoints(
+          studentId,
+          student.currentPoints - 2000,
+          student.totalEarned,
+          student.totalSpent + 2000
+        );
+        
+        // Add 1 astral key
+        await db.addStudentKey(studentId, keyType, "ASTRAL");
+        
+        return {
+          success: true,
+          newPoints: student.currentPoints - 2000,
+        };
+      }),
+
+    // Craft key: Astral -> Rainbow
+    craftKeyToRainbow: publicProcedure
+      .input(z.object({
+        studentId: z.number(),
+        keyType: z.enum(["BRONZE", "SILVER", "GOLD"]),
+      }))
+      .mutation(async ({ input }) => {
+        const { studentId, keyType } = input;
+        
+        // Check if student has 2 astral keys
+        const astralKey = await db.getStudentKeyByTypeAndQuality(studentId, keyType, "ASTRAL");
+        if (!astralKey || astralKey.quantity < 2) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: '需要2個星塵鑰匙' });
+        }
+        
+        // Check if student has 5000 points
+        const student = await db.getStudentById(studentId);
+        if (!student || student.currentPoints < 5000) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: '積分不足（需要5000積分）' });
+        }
+        
+        // Deduct 2 astral keys
+        await db.updateStudentKeyQuantityByQuality(studentId, keyType, "ASTRAL", astralKey.quantity - 2);
+        
+        // Deduct 5000 points
+        await db.updateStudentPoints(
+          studentId,
+          student.currentPoints - 5000,
+          student.totalEarned,
+          student.totalSpent + 5000
+        );
+        
+        // Add 1 rainbow key
+        await db.addStudentKey(studentId, keyType, "RAINBOW");
+        
+        return {
+          success: true,
+          newPoints: student.currentPoints - 5000,
+        };
+      }),
   }),
 
   // Leaderboard APIs

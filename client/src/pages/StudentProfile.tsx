@@ -320,16 +320,22 @@ export default function StudentProfile() {
                   徽章圖鑑
                 </Button>
               </Link>
-              <Link href={`/leaderboard/${studentId}`}>
+              <Link href={`/student/${studentId}/leaderboard`}>
                 <Button variant="secondary" size="sm" className="gap-1">
                   <Trophy className="w-4 h-4" />
                   排行榜
                 </Button>
               </Link>
-              <Link href={`/student/${studentId}/crafting`}>
+              <Link href={`/student/${studentId}/badge-crafting`}>
                 <Button variant="secondary" size="sm" className="gap-1">
                   <Sparkles className="w-4 h-4" />
-                  合成工坊
+                  徽章合成
+                </Button>
+              </Link>
+              <Link href={`/student/${studentId}/key-crafting`}>
+                <Button variant="secondary" size="sm" className="gap-1">
+                  <Key className="w-4 h-4" />
+                  鑰匙合成
                 </Button>
               </Link>
             </div>

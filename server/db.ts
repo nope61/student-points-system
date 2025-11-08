@@ -339,6 +339,29 @@ export async function updateStudentKeyQuantityByQuality(
   }
 }
 
+export async function addStudentKey(
+  studentId: number,
+  keyType: "BRONZE" | "SILVER" | "GOLD",
+  quality: "STANDARD" | "GOLD" | "ASTRAL" | "RAINBOW"
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await getStudentKeyByTypeAndQuality(studentId, keyType, quality);
+  if (existing) {
+    await db.update(studentKeys)
+      .set({ quantity: existing.quantity + 1, updatedAt: new Date() })
+      .where(eq(studentKeys.id, existing.id));
+  } else {
+    await db.insert(studentKeys).values({
+      studentId,
+      keyType: keyType as any,
+      quality: quality as any,
+      quantity: 1,
+    });
+  }
+}
+
 // Student badges queries
 export async function getStudentBadges(studentId: number) {
   const db = await getDb();
