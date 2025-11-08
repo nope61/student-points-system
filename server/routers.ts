@@ -956,8 +956,8 @@ export const appRouter = router({
         
         await db.execute(`UPDATE rewards SET stock = stock - 1 WHERE id = ${input.rewardId}`);
         await db.execute(`
-          INSERT INTO rewardRedemptions (studentId, rewardId, status, createdAt)
-          VALUES (${input.studentId}, ${input.rewardId}, 'PENDING', NOW())
+          INSERT INTO rewardRedemptions (studentId, rewardId, status, keysSpent, createdAt)
+          VALUES (${input.studentId}, ${input.rewardId}, 'PENDING', ${goldenCost > 0 ? goldenCost : stoneCost}, NOW())
         `);
 
         return { success: true };

@@ -389,3 +389,10 @@
   - [ ] 在成就完成時自動發放金符/彩石
   - [x] 在慶祝彈窗中顯示獲得的金符/彩石數量
   - [ ] 測試成就完成流程
+
+## 修復獎品兌換SQL錯誤
+- [x] 檢查rewardRedemptions表結構
+- [x] 修復INSERT語句的keysSpent欄位問題
+- [x] 將confirm改為AlertDialog組件
+- [x] 測試獎品兌換功能
+- [x] 驗證金符扣款正確性

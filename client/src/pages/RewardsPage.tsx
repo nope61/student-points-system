@@ -5,10 +5,23 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Trophy, Key } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useState } from "react";
 
 export default function RewardsPage() {
   const params = useParams();
   const studentId = params.id ? parseInt(params.id) : null;
+  const [selectedReward, setSelectedReward] = useState<any>(null);
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
 
   const { data: student } = trpc.students.getById.useQuery(
     { id: studentId! },
@@ -48,12 +61,15 @@ export default function RewardsPage() {
       return;
     }
     
-    const costText = goldenCost > 0 
-      ? `${goldenCost} 個金符`
-      : `${stoneCost} 個彩石`;
-    
-    if (confirm(`確定要花費 ${costText} 兌換此獎品嗎？`)) {
-      redeemMutation.mutate({ studentId: studentId!, rewardId: reward.id });
+    setSelectedReward(reward);
+    setShowConfirmDialog(true);
+  };
+
+  const confirmRedeem = () => {
+    if (selectedReward && studentId) {
+      redeemMutation.mutate({ studentId, rewardId: selectedReward.id });
+      setShowConfirmDialog(false);
+      setSelectedReward(null);
     }
   };
 
@@ -165,6 +181,37 @@ export default function RewardsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>確認兌換</AlertDialogTitle>
+            <AlertDialogDescription>
+              {selectedReward && (
+                <>
+                  確定要兌換 <strong>{selectedReward.name}</strong> 嗎？
+                  <br />
+                  需要花費：
+                  {selectedReward.goldenTalismansCost > 0 && (
+                    <span className="font-bold text-yellow-600">
+                      {' '}{selectedReward.goldenTalismansCost} 個金符🎯
+                    </span>
+                  )}
+                  {selectedReward.rainbowStonesCost > 0 && (
+                    <span className="font-bold text-purple-600">
+                      {' '}{selectedReward.rainbowStonesCost} 個彩石💎
+                    </span>
+                  )}
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>取消</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmRedeem}>確認兌換</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
