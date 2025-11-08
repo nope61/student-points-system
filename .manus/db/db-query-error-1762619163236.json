@@ -1,0 +1,8 @@
+{
+  "query": "ALTER TABLE students \nCHANGE COLUMN goldenKeys goldenTalismans INT DEFAULT 0,\nADD COLUMN rainbowStones INT DEFAULT 0 AFTER goldenTalismans",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3j77tHxRAXUK2sm.1005ffde53a1 --database drAgVG8JLbpCcntAxdJKe5 --execute ALTER TABLE students \nCHANGE COLUMN goldenKeys goldenTalismans INT DEFAULT 0,\nADD COLUMN rainbowStones INT DEFAULT 0 AFTER goldenTalismans",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'goldentalismans' in 'students'"
+  ]
+}

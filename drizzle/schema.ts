@@ -110,7 +110,8 @@ export const students = mysqlTable("students", {
 	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
 	updatedAt: timestamp({ mode: 'string' }).defaultNow().onUpdateNow().notNull(),
 	password: varchar({ length: 100 }).default('123456').notNull(),
-	goldenKeys: int().default(0).notNull(),
+	goldenTalismans: int().default(0).notNull(),
+	rainbowStones: int().default(0).notNull(),
 },
 (table) => [
 	index("students_studentNumber_unique").on(table.studentNumber),

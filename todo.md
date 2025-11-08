@@ -345,3 +345,29 @@
 - [ ] 測試獎品列表顯示
 - [ ] 測試獎品兌換功能（扣除金鑰匙、創建兌換記錄）
 - [ ] 測試兌換歷史記錄顯示
+
+## 將金鑰匙改為金符並重新設計獎品系統
+### 1. 更新資料庫和成就系統
+- [ ] 將students表的goldenKeys欄位改名為goldenTalismans（金符）
+- [ ] 更新所有成就的獎勵類型（GOLDEN_KEY → GOLDEN_TALISMAN）
+- [ ] 更新achievements表中的rewardType和rewardAmount
+- [ ] 更新所有API中的goldenKeys引用為goldenTalismans
+
+### 2. 重新設計獎品列表
+- [ ] 清空rewards表
+- [ ] 創建新的8個獎品：
+  - 1金符：文具
+  - 5金符：零食套裝
+  - 8金符：衣服
+  - 10金符：壽司
+  - 15金符：200元
+  - 20金符：300元
+  - 1彩石：500元
+  - 3彩石：1000元
+- [ ] 添加彩石(Rainbow Stone)系統到students表
+
+### 3. 更新前端顯示
+- [ ] 更新所有前端頁面中的「金鑰匙」文字為「金符」
+- [ ] 更新AchievementUnlockModal中的獎勵圖標
+- [ ] 更新RewardsPage顯示金符和彩石餘額
+- [ ] 測試完整流程

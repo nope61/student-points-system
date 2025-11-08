@@ -936,10 +936,10 @@ export const appRouter = router({
         const reward = (await db.execute(`SELECT * FROM rewards WHERE id = ${input.rewardId}`))[0];
         if (!reward) throw new TRPCError({ code: 'NOT_FOUND', message: '獎品不存在' });
         if (reward.stock <= 0) throw new TRPCError({ code: 'BAD_REQUEST', message: '獎品已售罄' });
-        const cost = reward.goldenKeysCost || reward.cost || 1;
-        if (student.goldenKeys < cost) throw new TRPCError({ code: 'BAD_REQUEST', message: '金鑰匙不足' });
+        const cost = reward.goldenTalismansCost || reward.cost || 1;
+        if (student.goldenTalismans < cost) throw new TRPCError({ code: 'BAD_REQUEST', message: '金符不足' });
 
-        await db.execute(`UPDATE students SET goldenKeys = goldenKeys - ${cost} WHERE id = ${input.studentId}`);
+        await db.execute(`UPDATE students SET goldenTalismans = goldenTalismans - ${cost} WHERE id = ${input.studentId}`);
         await db.execute(`UPDATE rewards SET stock = stock - 1 WHERE id = ${input.rewardId}`);
         await db.execute(`
           INSERT INTO rewardRedemptions (studentId, rewardId, status, createdAt)

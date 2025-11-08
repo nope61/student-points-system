@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO rewards (code, name, description, tier, stock, goldenTalismansCost, rainbowStonesCost) VALUES\n('STATIONERY', '文具', '精美文具套裝', 1, 100, 1, 0),\n('SNACKS', '零食套裝', '豐富零食大禮包', 2, 50, 5, 0),\n('CLOTHES', '衣服', '時尚服飾', 3, 30, 8, 0),\n('SUSHI', '壽司', '美味壽司套餐', 4, 20, 10, 0),\n('CASH200', '200元現金', '200元現金獎勵', 5, 10, 15, 0),\n('CASH300', '300元現金', '300元現金獎勵', 6, 5, 20, 0),\n('CASH500', '500元現金', '500元現金獎勵', 7, 3, 0, 1),\n('CASH1000', '1000元現金', '1000元現金大獎', 8, 1, 0, 3)",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3j77tHxRAXUK2sm.1005ffde53a1 --database drAgVG8JLbpCcntAxdJKe5 --execute INSERT INTO rewards (code, name, description, tier, stock, goldenTalismansCost, rainbowStonesCost) VALUES\n('STATIONERY', '文具', '精美文具套裝', 1, 100, 1, 0),\n('SNACKS', '零食套裝', '豐富零食大禮包', 2, 50, 5, 0),\n('CLOTHES', '衣服', '時尚服飾', 3, 30, 8, 0),\n('SUSHI', '壽司', '美味壽司套餐', 4, 20, 10, 0),\n('CASH200', '200元現金', '200元現金獎勵', 5, 10, 15, 0),\n('CASH300', '300元現金', '300元現金獎勵', 6, 5, 20, 0),\n('CASH500', '500元現金', '500元現金獎勵', 7, 3, 0, 1),\n('CASH1000', '1000元現金', '1000元現金大獎', 8, 1, 0, 3)",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1559
+}
