@@ -149,7 +149,8 @@ export default function BadgeCollection() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-gray-600">收藏進度</p>
-                    <p className="text-3xl font-bold text-green-900">{uniqueBadges}/56</p>
+                    <p className="text-3xl font-bold text-green-900">{uniqueBadges}/224</p>
+                    <p className="text-xs text-gray-500 mt-1">56種徽章 × 4品級</p>
                   </div>
                   <div className="text-2xl">📊</div>
                 </div>
