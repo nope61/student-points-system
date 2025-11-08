@@ -35,7 +35,34 @@ export default function KeyShop() {
 
   const purchaseKey = trpc.gacha.purchaseKey.useMutation({
     onSuccess: (data) => {
-      toast.success(`購買成功！剩餘積分: ${data.newPoints}`);
+      // 顯示購買結果，包含變異鑰匙詳情
+      const qualityNames: Record<string, string> = {
+        STANDARD: "標準",
+        GOLD: "金色",
+        ASTRAL: "星塵",
+        RAINBOW: "彩虹",
+      };
+      
+      let message = `購買成功！剩餘積分: ${data.newPoints}\n`;
+      
+      if (data.keyQualities && data.keyQualities.length > 0) {
+        const qualityCounts: Record<string, number> = {};
+        data.keyQualities.forEach((quality: string) => {
+          qualityCounts[quality] = (qualityCounts[quality] || 0) + 1;
+        });
+        
+        message += "\n獲得鑰匙:\n";
+        Object.entries(qualityCounts).forEach(([quality, count]) => {
+          const qualityName = qualityNames[quality] || quality;
+          if (quality === "STANDARD") {
+            message += `· ${qualityName} x${count}\n`;
+          } else {
+            message += `· ✨${qualityName}✨ x${count} (幸運突變!)\n`;
+          }
+        });
+      }
+      
+      toast.success(message, { duration: 5000 });
       refetchStudent();
       refetchKeys();
       setDialogOpen(false);
@@ -100,8 +127,22 @@ export default function KeyShop() {
 
   const getKeyQuantity = (keyType: "BRONZE" | "SILVER" | "GOLD") => {
     if (!keys) return 0;
-    const key = keys.find((k) => k.keyType === keyType);
+    const key = keys.find((k) => k.keyType === keyType && k.quality === "STANDARD");
     return key?.quantity || 0;
+  };
+  
+  const getKeyQualityQuantities = (keyType: "BRONZE" | "SILVER" | "GOLD") => {
+    if (!keys) return { STANDARD: 0, GOLD: 0, ASTRAL: 0, RAINBOW: 0 };
+    const quantities: Record<string, number> = {
+      STANDARD: 0,
+      GOLD: 0,
+      ASTRAL: 0,
+      RAINBOW: 0,
+    };
+    keys.filter((k) => k.keyType === keyType).forEach((k) => {
+      quantities[k.quality] = k.quantity;
+    });
+    return quantities;
   };
 
   if (!student) {
@@ -167,12 +208,31 @@ export default function KeyShop() {
                         <span className="font-bold text-lg">{info.price}</span>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-600">持有:</span>
-                      <div className="flex items-center gap-1">
-                        <Key className="w-4 h-4 text-purple-600" />
-                        <span className="font-bold text-lg">{owned}</span>
-                      </div>
+                    <div className="space-y-2">
+                      <span className="text-gray-600 text-sm">持有鑰匙:</span>
+                      {(() => {
+                        const quantities = getKeyQualityQuantities(keyType);
+                        const qualityInfo = [
+                          { key: "STANDARD", name: "標準", color: "text-gray-700", bg: "bg-gray-100" },
+                          { key: "GOLD", name: "金色", color: "text-yellow-700", bg: "bg-gradient-to-r from-yellow-100 to-yellow-200" },
+                          { key: "ASTRAL", name: "星塵", color: "text-purple-700", bg: "bg-gradient-to-r from-purple-100 to-pink-100 animate-pulse" },
+                          { key: "RAINBOW", name: "彩虹", color: "text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-yellow-500 via-green-500 via-blue-500 to-purple-500", bg: "bg-gradient-to-r from-red-100 via-yellow-100 via-green-100 via-blue-100 to-purple-100" },
+                        ];
+                        return (
+                          <div className="grid grid-cols-2 gap-2">
+                            {qualityInfo.map((q) => {
+                              const qty = quantities[q.key as keyof typeof quantities];
+                              if (qty === 0 && q.key !== "STANDARD") return null;
+                              return (
+                                <div key={q.key} className={`${q.bg} px-2 py-1 rounded text-center border`}>
+                                  <div className={`text-xs ${q.color} font-medium`}>{q.name}</div>
+                                  <div className="text-sm font-bold">{qty}</div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        );
+                      })()}
                     </div>
                     <Button
                       className="w-full"
