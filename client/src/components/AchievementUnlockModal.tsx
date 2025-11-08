@@ -84,8 +84,11 @@ export function AchievementUnlockModal({ achievements, onClose }: AchievementUnl
         return "💰";
       case "BRONZE_KEY":
       case "SILVER_KEY":
-      case "GOLDEN_KEY":
         return "🗝️";
+      case "GOLDEN_TALISMAN":
+        return "🎯";
+      case "RAINBOW_STONE":
+        return "💎";
       case "PHYSICAL_REWARD":
         return "🎁";
       default:
@@ -133,6 +136,10 @@ export function AchievementUnlockModal({ achievements, onClose }: AchievementUnl
                     ? `${achievement.rewardAmount}積分`
                     : achievement.rewardType === "PHYSICAL_REWARD"
                     ? `Tier ${achievement.rewardAmount}獎品`
+                    : achievement.rewardType === "GOLDEN_TALISMAN"
+                    ? `${achievement.rewardAmount}金符`
+                    : achievement.rewardType === "RAINBOW_STONE"
+                    ? `${achievement.rewardAmount}彩石`
                     : `${achievement.rewardAmount}鑰匙`}
                 </span>
               </div>

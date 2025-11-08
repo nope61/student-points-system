@@ -1,0 +1,8 @@
+{
+  "query": "PRAGMA table_info(rewards)",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3j77tHxRAXUK2sm.1005ffde53a1 --database drAgVG8JLbpCcntAxdJKe5 --execute PRAGMA table_info(rewards)",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1064 (42000) at line 1: You have an error in your SQL syntax; check the manual that corresponds to your TiDB version for the right syntax to use line 1 column 6 near \"PRAGMA table_info(rewards)\""
+  ]
+}

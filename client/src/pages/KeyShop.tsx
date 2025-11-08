@@ -103,7 +103,7 @@ export default function KeyShop() {
       description: "開啟銀之榮光，獲得稀有徽章",
     },
     GOLD: {
-      name: "金鑰匙",
+      name: "金符",
       price: 2000,
       color: "from-yellow-400 to-yellow-600",
       icon: "🔐",

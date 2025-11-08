@@ -578,7 +578,7 @@ export default function StudentProfile() {
                     const keyTypeNames: Record<string, string> = {
                       BRONZE: "銅鑰匙",
                       SILVER: "銀鑰匙",
-                      GOLD: "金鑰匙",
+                      GOLD: "金符",
                     };
                     const keyQualityNames: Record<string, string> = {
                       STANDARD: "標準",

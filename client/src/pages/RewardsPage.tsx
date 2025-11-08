@@ -33,14 +33,27 @@ export default function RewardsPage() {
     },
   });
 
-  const handleRedeem = (rewardId: number, cost: number) => {
+  const handleRedeem = (reward: any) => {
     if (!student) return;
-    if (student.goldenKeys < cost) {
-      toast.error("金鑰匙不足！");
+    
+    const goldenCost = reward.goldenTalismansCost || 0;
+    const stoneCost = reward.rainbowStonesCost || 0;
+    
+    if (goldenCost > 0 && student.goldenTalismans < goldenCost) {
+      toast.error("金符不足！");
       return;
     }
-    if (confirm(`確定要花費 ${cost} 個金鑰匙兌換此獎品嗎？`)) {
-      redeemMutation.mutate({ studentId: studentId!, rewardId });
+    if (stoneCost > 0 && student.rainbowStones < stoneCost) {
+      toast.error("彩石不足！");
+      return;
+    }
+    
+    const costText = goldenCost > 0 
+      ? `${goldenCost} 個金符`
+      : `${stoneCost} 個彩石`;
+    
+    if (confirm(`確定要花費 ${costText} 兌換此獎品嗎？`)) {
+      redeemMutation.mutate({ studentId: studentId!, rewardId: reward.id });
     }
   };
 
@@ -59,10 +72,17 @@ export default function RewardsPage() {
             <Trophy className="w-10 h-10" />
             獎品兌換
           </h1>
-          <div className="flex items-center gap-2 text-lg">
-            <Key className="w-5 h-5 text-yellow-500" />
-            <span className="font-semibold">金鑰匙餘額：</span>
-            <span className="text-2xl font-bold text-yellow-600">{student?.goldenKeys || 0}</span>
+          <div className="flex items-center gap-4 text-lg">
+            <div className="flex items-center gap-2">
+              <Key className="w-5 h-5 text-yellow-500" />
+              <span className="font-semibold">金符：</span>
+              <span className="text-2xl font-bold text-yellow-600">{student?.goldenTalismans || 0}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Trophy className="w-5 h-5 text-pink-500" />
+              <span className="font-semibold">彩石：</span>
+              <span className="text-2xl font-bold text-pink-600">{student?.rainbowStones || 0}</span>
+            </div>
           </div>
         </div>
 
@@ -85,14 +105,29 @@ export default function RewardsPage() {
                     <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
                       <span className="font-semibold">需要</span>
                       <div className="flex items-center gap-2">
-                        <Key className="w-5 h-5 text-yellow-500" />
-                        <span className="text-xl font-bold">{reward.cost}</span>
+                        {reward.goldenTalismansCost > 0 ? (
+                          <>
+                            <Key className="w-5 h-5 text-yellow-500" />
+                            <span className="text-xl font-bold">{reward.goldenTalismansCost}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Trophy className="w-5 h-5 text-pink-500" />
+                            <span className="text-xl font-bold">{reward.rainbowStonesCost}</span>
+                          </>
+                        )}
                       </div>
                     </div>
                     <Button
                       className="w-full"
-                      onClick={() => handleRedeem(reward.id, reward.cost)}
-                      disabled={!student || student.goldenKeys < reward.cost || reward.stock === 0 || redeemMutation.isPending}
+                      onClick={() => handleRedeem(reward)}
+                      disabled={
+                        !student || 
+                        (reward.goldenTalismansCost > 0 && student.goldenTalismans < reward.goldenTalismansCost) ||
+                        (reward.rainbowStonesCost > 0 && student.rainbowStones < reward.rainbowStonesCost) ||
+                        reward.stock === 0 || 
+                        redeemMutation.isPending
+                      }
                     >
                       {reward.stock === 0 ? "已售罄" : "兌換"}
                     </Button>

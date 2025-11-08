@@ -371,3 +371,21 @@
 - [ ] 更新AchievementUnlockModal中的獎勵圖標
 - [ ] 更新RewardsPage顯示金符和彩石餘額
 - [ ] 測試完整流程
+
+## 金符系統前端文字更新和測試
+- [x] 批量替換前端頁面中的「金鑰匙」文字為「金符」
+  - [x] StudentProfile.tsx
+  - [x] KeyCrafting.tsx
+  - [x] KeyShop.tsx
+  - [x] RewardsPage.tsx
+  - [x] AchievementUnlockModal.tsx
+- [x] 測試獎品兌換流程
+  - [x] 給測試學生添加金符
+  - [x] 給測試學生添加彩石
+  - [x] 更新RewardsPage支援金符和彩石顯示
+  - [x] 更新後端API支援金符和彩石扣款
+  - [ ] 需要進一步調試兌換按鈕事件
+- [ ] 完善成就獎勵發放功能
+  - [ ] 在成就完成時自動發放金符/彩石
+  - [x] 在慶祝彈窗中顯示獲得的金符/彩石數量
+  - [ ] 測試成就完成流程

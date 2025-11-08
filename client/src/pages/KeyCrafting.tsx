@@ -97,7 +97,7 @@ export default function KeyCrafting() {
   const keyTypeNames = {
     BRONZE: "銅鑰匙",
     SILVER: "銀鑰匙",
-    GOLD: "金鑰匙",
+    GOLD: "金符",
   };
 
   return (
