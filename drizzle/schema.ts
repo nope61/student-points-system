@@ -117,6 +117,32 @@ export const students = mysqlTable("students", {
 	index("students_studentNumber_unique").on(table.studentNumber),
 ]);
 
+export const rewards = mysqlTable("rewards", {
+	id: int().autoincrement().notNull(),
+	name: varchar({ length: 100 }).notNull(),
+	description: text(),
+	goldenTalismansCost: int().default(0).notNull(),
+	rainbowStonesCost: int().default(0).notNull(),
+	stock: int().default(0).notNull(),
+	tier: int().notNull(),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
+	updatedAt: timestamp({ mode: 'string' }).defaultNow().onUpdateNow().notNull(),
+	imageUrl: varchar({ length: 500 }),
+	isActive: int().default(1).notNull(),
+	category: varchar({ length: 50 }),
+});
+
+export const rewardRedemptions = mysqlTable("rewardRedemptions", {
+	id: int().autoincrement().notNull(),
+	studentId: int().notNull(),
+	rewardId: int().notNull(),
+	status: mysqlEnum(['PENDING','APPROVED','REJECTED']).default('PENDING').notNull(),
+	keysSpent: int().notNull(),
+	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
+	updatedAt: timestamp({ mode: 'string' }).defaultNow().onUpdateNow().notNull(),
+	notes: text(),
+});
+
 export const users = mysqlTable("users", {
 	id: int().autoincrement().notNull(),
 	openId: varchar({ length: 64 }).notNull(),
@@ -144,3 +170,7 @@ export type InsertLotteryRecord = typeof lotteryRecords.$inferInsert;
 export type InsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type InsertStudent = typeof students.$inferInsert;
+export type InsertReward = typeof rewards.$inferInsert;
+export type Reward = typeof rewards.$inferSelect;
+export type InsertRewardRedemption = typeof rewardRedemptions.$inferInsert;
+export type RewardRedemption = typeof rewardRedemptions.$inferSelect;

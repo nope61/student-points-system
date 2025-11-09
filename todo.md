@@ -419,3 +419,21 @@
 - [x] 更新後端API返回獎品的貨幣類型和數量
 - [x] 更新RewardsPage的兌換歷史顯示，添加貨幣圖標
 - [x] 測試兌換歷史記錄的顯示效果
+
+## 使用Context7進行系統全面檢查
+- [x] 檢查後端tRPC路由和資料庫查詢
+- [x] 檢查前端React組件和hooks使用
+- [x] 檢查SQL注入和安全性問題
+- [x] 檢查TypeScript類型定義
+- [x] 檢查錯誤處理和邊界情況
+- [x] 生成系統檢查報告
+
+## 修復SQL注入風險
+- [x] 使用Context7查詢Drizzle ORM文檔（改用手動方法）
+- [x] 在schema.ts中添加rewards和rewardRedemptions表定義
+- [x] 修復SELECT rewards查詢（使用Drizzle ORM）
+- [x] 修復UPDATE students goldenTalismans查詢（使用Drizzle ORM）
+- [x] 修復UPDATE students rainbowStones查詢（使用Drizzle ORM）
+- [x] 修復UPDATE rewards stock查詢（使用Drizzle ORM）
+- [x] 修復INSERT rewardRedemptions查詢（使用Drizzle ORM）
+- [x] 測試修復後的兌換功能

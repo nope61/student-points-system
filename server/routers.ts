@@ -5,6 +5,8 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
 import { TRPCError } from "@trpc/server";
+import { eq, sql } from "drizzle-orm";
+import { rewards, rewardRedemptions, students } from "../drizzle/schema";
 
 // Student session storage (in-memory for simplicity)
 const studentSessions = new Map<string, { studentId: number, studentNumber: string }>();
@@ -933,7 +935,12 @@ export const appRouter = router({
         const student = await db.getStudentById(input.studentId);
         if (!student) throw new TRPCError({ code: 'NOT_FOUND', message: '學生不存在' });
 
-        const reward = (await db.execute(`SELECT * FROM rewards WHERE id = ${input.rewardId}`))[0];
+        const dbInstance = await db.getDb();
+        if (!dbInstance) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: '資料庫連接失敗' });
+
+        // ✅ 使用Drizzle ORM的類型安全查詢
+        const rewardResult = await dbInstance.select().from(rewards).where(eq(rewards.id, input.rewardId)).limit(1);
+        const reward = rewardResult[0];
         if (!reward) throw new TRPCError({ code: 'NOT_FOUND', message: '獎品不存在' });
         if (reward.stock <= 0) throw new TRPCError({ code: 'BAD_REQUEST', message: '獎品已售罄' });
         
@@ -947,18 +954,30 @@ export const appRouter = router({
           throw new TRPCError({ code: 'BAD_REQUEST', message: '彩石不足' });
         }
 
+        // ✅ 使用Drizzle ORM的類型安全更新
         if (goldenCost > 0) {
-          await db.execute(`UPDATE students SET goldenTalismans = goldenTalismans - ${goldenCost} WHERE id = ${input.studentId}`);
+          await dbInstance.update(students)
+            .set({ goldenTalismans: sql`${students.goldenTalismans} - ${goldenCost}` })
+            .where(eq(students.id, input.studentId));
         }
         if (stoneCost > 0) {
-          await db.execute(`UPDATE students SET rainbowStones = rainbowStones - ${stoneCost} WHERE id = ${input.studentId}`);
+          await dbInstance.update(students)
+            .set({ rainbowStones: sql`${students.rainbowStones} - ${stoneCost}` })
+            .where(eq(students.id, input.studentId));
         }
         
-        await db.execute(`UPDATE rewards SET stock = stock - 1 WHERE id = ${input.rewardId}`);
-        await db.execute(`
-          INSERT INTO rewardRedemptions (studentId, rewardId, status, keysSpent, createdAt)
-          VALUES (${input.studentId}, ${input.rewardId}, 'PENDING', ${goldenCost > 0 ? goldenCost : stoneCost}, NOW())
-        `);
+        // ✅ 使用Drizzle ORM的類型安全更新
+        await dbInstance.update(rewards)
+          .set({ stock: sql`${rewards.stock} - 1` })
+          .where(eq(rewards.id, input.rewardId));
+        
+        // ✅ 使用Drizzle ORM的類型安全插入
+        await dbInstance.insert(rewardRedemptions).values({
+          studentId: input.studentId,
+          rewardId: input.rewardId,
+          status: 'PENDING',
+          keysSpent: goldenCost > 0 ? goldenCost : stoneCost,
+        });
 
         return { success: true };
       }),
