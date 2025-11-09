@@ -65,7 +65,7 @@ export default function AnnouncementCard({ announcement }: AnnouncementCardProps
   const gradientClass = rarityColors[announcement.badgeRarity as keyof typeof rarityColors] || rarityColors.COMMON;
   const qualityColorClass = qualityColors[announcement.badgeQuality as keyof typeof qualityColors] || qualityColors.STANDARD;
   
-  const timeAgo = (date: Date) => {
+  const timeAgo = (date: Date | string) => {
     const now = new Date();
     const diff = now.getTime() - new Date(date).getTime();
     const minutes = Math.floor(diff / 60000);

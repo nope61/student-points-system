@@ -772,7 +772,7 @@ export async function execute(query: string): Promise<any[]> {
   
   try {
     const result = await db.execute(sql.raw(query));
-    return result[0] as any[];
+    return result[0] as unknown as any[];
   } catch (error) {
     console.error("[Database] Execute error:", error);
     throw error;
@@ -804,7 +804,7 @@ export async function checkAndUpdateAchievements(studentId: number): Promise<any
         (SELECT COUNT(DISTINCT badgeId) FROM studentBadges WHERE studentId = ${studentId} AND quality = 'ASTRAL') as astralBadgeCount
     `));
 
-    const stats = (studentStats[0] as any[])[0];
+    const stats = (studentStats[0] as unknown as any[])[0];
     
     // Get all achievements
     const allAchievements = await db.execute(sql.raw(`
@@ -820,14 +820,14 @@ export async function checkAndUpdateAchievements(studentId: number): Promise<any
     `));
 
     const achievementMap = new Map();
-    (studentAchievements[0] as any[]).forEach((sa: any) => {
+    (studentAchievements[0] as unknown as any[]).forEach((sa: any) => {
       achievementMap.set(sa.achievementId, sa);
     });
 
     const newlyCompleted = [];
 
     // Check each achievement
-    for (const achievement of (allAchievements[0] as any[])) {
+    for (const achievement of (allAchievements[0] as unknown as any[])) {
       const studentAch = achievementMap.get(achievement.id);
       const isCompleted = studentAch?.completed === 1;
 

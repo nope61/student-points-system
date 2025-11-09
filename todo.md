@@ -437,3 +437,11 @@
 - [x] 修復UPDATE rewards stock查詢（使用Drizzle ORM）
 - [x] 修復INSERT rewardRedemptions查詢（使用Drizzle ORM）
 - [x] 測試修復後的兌換功能
+
+## 修復TypeScript編譯錯誤
+- [x] 檢查所有TypeScript錯誤詳情（共8個錯誤）
+- [x] 修復AnnouncementCard.tsx的Date類型錯誤（timeAgo函數參數）
+- [x] 修復oauth.ts的Date轉string錯誤（lastSignedIn欄位）
+- [x] 修復sdk.ts的Date轉string錯誤（2處lastSignedIn欄位）
+- [x] 修復db.ts中的ResultSetHeader類型轉換錯誤（4處，使用as unknown as any[]）
+- [x] 驗證TypeScript編譯成功（0錯誤）
