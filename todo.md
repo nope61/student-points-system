@@ -470,3 +470,9 @@
 - [x] 右側卡片：學生登入（跳轉到/student-login）
 - [x] 移除自動跳轉邏輯
 - [x] 保持三大功能特色卡片展示
+
+## 修復管理員登入跳轉和admin頁面
+- [x] 檢查所有admin相關頁面是否存在（AdminDashboard.tsx等）
+- [x] 修復Home.tsx的登入後跳轉邏輯，改為跳轉到/admin
+- [x] 確認App.tsx中有/admin路由配置
+- [x] 測試管理員登入流程

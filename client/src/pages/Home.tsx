@@ -5,11 +5,20 @@ import { APP_LOGO, APP_TITLE, getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { Users, Trophy, TrendingUp, LogOut, Shield, Settings, Award } from "lucide-react";
 import AnnouncementList from "@/components/AnnouncementList";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useEffect } from "react";
 
 export default function Home() {
   const { user, isAuthenticated, logout } = useAuth();
+  const [, setLocation] = useLocation();
   const { data: students } = trpc.students.list.useQuery(undefined, { enabled: isAuthenticated });
+
+  // Redirect to admin dashboard if authenticated
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      setLocation("/admin");
+    }
+  }, [isAuthenticated, user, setLocation]);
 
   const totalPoints = students?.reduce((sum, s) => sum + s.currentPoints, 0) || 0;
   const totalEarned = students?.reduce((sum, s) => sum + s.totalEarned, 0) || 0;

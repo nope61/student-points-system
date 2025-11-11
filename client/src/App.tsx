@@ -19,6 +19,7 @@ import RewardsPage from "@/pages/RewardsPage";
 import AdminSettings from "./pages/AdminSettings";
 import BadgeImageManagement from "./pages/BadgeImageManagement";
 import Students from "./pages/Students";
+import AdminDashboard from "./pages/AdminDashboard";
 
 import StudentView from "./pages/StudentView";
 import StudentLogin from "./pages/StudentLogin";
@@ -28,6 +29,7 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/admin"} component={AdminDashboard} />
       <Route path={"/students"} component={Students} />
       <Route path={"/student/:id"} component={StudentProfile} />
 
