@@ -3,16 +3,25 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_LOGO, APP_TITLE, getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { Users, Trophy, TrendingUp, LogOut } from "lucide-react";
+import { Users, Trophy, TrendingUp, LogOut, Shield, Settings, Award } from "lucide-react";
 import AnnouncementList from "@/components/AnnouncementList";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useEffect } from "react";
 
 export default function Home() {
   const { user, isAuthenticated, logout } = useAuth();
-  const { data: students } = trpc.students.list.useQuery();
+  const { data: students } = trpc.students.list.useQuery(undefined, { enabled: isAuthenticated });
+  const [, setLocation] = useLocation();
 
   const totalPoints = students?.reduce((sum, s) => sum + s.currentPoints, 0) || 0;
   const totalEarned = students?.reduce((sum, s) => sum + s.totalEarned, 0) || 0;
+
+  // 如果已登入且是管理員，自動跳轉到學生管理頁面
+  useEffect(() => {
+    if (isAuthenticated && user?.role === 'admin') {
+      setLocation("/students");
+    }
+  }, [isAuthenticated, user, setLocation]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
@@ -37,7 +46,7 @@ export default function Home() {
               </>
             ) : (
               <Button asChild>
-                <a href={getLoginUrl()}>登入</a>
+                <a href={getLoginUrl()}>管理員登入</a>
               </Button>
             )}
           </div>
@@ -47,11 +56,14 @@ export default function Home() {
       <main className="container mx-auto px-4 py-12">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
-              學生積分管理系統
-            </h2>
+            <div className="flex items-center justify-center gap-3 mb-4">
+              <Shield className="w-12 h-12 text-indigo-600" />
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+                學生積分管理系統
+              </h2>
+            </div>
             <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto px-4">
-              透過積分激勵學生表現，讓學習更有動力。老師可以輕鬆管理學生積分，學生可以用積分參與抽獎活動。
+              專業的學生積分管理平台，整合榮耀徽章Gacha系統、成就追蹤和獎品兌換功能。
             </p>
           </div>
 
@@ -100,62 +112,73 @@ export default function Home() {
             <AnnouncementList limit={5} />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-            <Card className="hover:shadow-2xl transition-all duration-300 border-2 hover:border-green-300">
-              <CardHeader className="bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-t-lg">
-                <CardTitle className="text-2xl flex items-center gap-3">
-                  <Users className="w-8 h-8" />
-                  學生登入
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <p className="text-muted-foreground mb-6">
-                  學生可以登入查看自己的積分、修改名字並自主參與抽獎活動。
-                </p>
-                <Link href="/student-login">
-                  <Button className="w-full h-12 text-lg bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600">
-                    學生登入
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
-
-            <Card className="hover:shadow-2xl transition-all duration-300 border-2 hover:border-indigo-300">
-              <CardHeader className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-t-lg">
-                <CardTitle className="text-2xl flex items-center gap-3">
-                  <Users className="w-8 h-8" />
-                  學生管理
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <p className="text-muted-foreground mb-6">
-                  查看所有學生的積分狀況，為表現優秀的學生加分，對需要改進的學生進行扣分。
-                </p>
-                <Link href="/students">
-                  <Button className="w-full h-12 text-lg bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600">
-                    進入管理
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
-          </div>
-
           {!isAuthenticated && (
-            <div className="mt-12 text-center">
-              <Card className="max-w-md mx-auto border-2 border-indigo-200">
-                <CardHeader>
-                  <CardTitle>開始使用</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="mb-4 text-muted-foreground">
-                    請先登入以使用完整功能
-                  </p>
-                  <Button asChild className="w-full h-12 text-lg">
-                    <a href={getLoginUrl()}>立即登入</a>
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-5xl mx-auto">
+                <Card className="border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 to-indigo-100">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm font-medium text-indigo-700 flex items-center gap-2">
+                      <Users className="w-5 h-5" />
+                      學生管理
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground">批量加減分、查看積分記錄、管理學生資料</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-2 border-purple-200 bg-gradient-to-br from-purple-50 to-purple-100">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm font-medium text-purple-700 flex items-center gap-2">
+                      <Award className="w-5 h-5" />
+                      徽章系統
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground">56個榮耀徽章×4品級，Gacha抽獎、合成系統</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-2 border-pink-200 bg-gradient-to-br from-pink-50 to-pink-100">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm font-medium text-pink-700 flex items-center gap-2">
+                      <Settings className="w-5 h-5" />
+                      系統設定
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground">徽章圖片管理、系統重置、成就與獎品設定</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div className="mt-12 text-center">
+                <Card className="max-w-md mx-auto border-2 border-indigo-200 shadow-xl">
+                  <CardHeader className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-t-lg">
+                    <CardTitle className="text-2xl flex items-center justify-center gap-3">
+                      <Shield className="w-8 h-8" />
+                      管理員登入
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="pt-6">
+                    <p className="mb-6 text-muted-foreground">
+                      請使用管理員帳號登入以存取完整的系統管理功能
+                    </p>
+                    <Button asChild className="w-full h-12 text-lg bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600">
+                      <a href={getLoginUrl()}>立即登入</a>
+                    </Button>
+                    <div className="mt-4 pt-4 border-t">
+                      <p className="text-sm text-muted-foreground mb-2">學生入口</p>
+                      <Link href="/student-login">
+                        <Button variant="outline" className="w-full">
+                          學生登入
+                        </Button>
+                      </Link>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </>
           )}
         </div>
       </main>

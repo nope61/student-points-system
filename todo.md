@@ -445,3 +445,21 @@
 - [x] 修復sdk.ts的Date轉string錯誤（2處lastSignedIn欄位）
 - [x] 修復db.ts中的ResultSetHeader類型轉換錯誤（4處，使用as unknown as any[]）
 - [x] 驗證TypeScript編譯成功（0錯誤）
+
+## 移除lottery抽獎功能
+- [x] 刪除Lottery.tsx頁面
+- [x] 移除App.tsx中的lottery路由
+- [x] 移除routers.ts中的lottery router
+- [x] 移除db.ts中的lottery相關函數
+- [x] 移除schema.ts中的lotteryRecords表定義
+- [x] 清理Students.tsx中的lottery UI組件
+- [x] 清理StudentView.tsx中的lottery UI組件
+- [x] 清理StudentDashboard.tsx中的lottery UI組件
+- [x] 清理StudentProfile.tsx中的lottery UI組件
+
+## 重新設計首頁為管理員登入介面
+- [x] 移除首頁的學生登入入口
+- [x] 將首頁改為管理員專用登入介面
+- [x] 保留學生登入功能但移到獨立路由（/student-login）
+- [x] 首頁登入後直接進入管理員系統（/students）
+- [x] 更新首頁文案和視覺設計，強調管理員功能
