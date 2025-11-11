@@ -778,6 +778,23 @@ export const appRouter = router({
         `);
         return results;
       }),
+    getAllTemplates: publicProcedure.query(async () => {
+      const results = await db.execute(`
+        SELECT 
+          id,
+          name,
+          description,
+          icon,
+          category,
+          conditionType,
+          conditionValue as targetValue,
+          rewardType,
+          rewardAmount
+        FROM achievements
+        ORDER BY category, id
+      `);
+      return results;
+    }),
   }),
 
   rewards: router({
