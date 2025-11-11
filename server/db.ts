@@ -1,6 +1,6 @@
 import { eq, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, students, pointRecords, lotteryRecords, studentModificationHistory, badges, studentBadges, studentKeys, studentFragments, gachaHistory, pityCounter, announcements, InsertStudent, InsertPointRecord, InsertLotteryRecord, InsertStudentModificationHistory, InsertBadge, InsertStudentBadge, InsertStudentKey, InsertGachaHistory, InsertAnnouncement } from "../drizzle/schema";
+import { InsertUser, users, students, pointRecords, studentModificationHistory, badges, studentBadges, studentKeys, studentFragments, gachaHistory, pityCounter, announcements, InsertStudent, InsertPointRecord, InsertStudentModificationHistory, InsertBadge, InsertStudentBadge, InsertStudentKey, InsertGachaHistory, InsertAnnouncement } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -146,29 +146,7 @@ export async function getAllPointRecords(limit = 100) {
     .limit(limit);
 }
 
-// Lottery record queries
-export async function createLotteryRecord(record: InsertLotteryRecord) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-  return await db.insert(lotteryRecords).values(record);
-}
 
-export async function getLotteryRecordsByStudent(studentId: number, limit = 50) {
-  const db = await getDb();
-  if (!db) return [];
-  return await db.select().from(lotteryRecords)
-    .where(eq(lotteryRecords.studentId, studentId))
-    .orderBy(desc(lotteryRecords.createdAt))
-    .limit(limit);
-}
-
-export async function getAllLotteryRecords(limit = 100) {
-  const db = await getDb();
-  if (!db) return [];
-  return await db.select().from(lotteryRecords)
-    .orderBy(desc(lotteryRecords.createdAt))
-    .limit(limit);
-}
 
 // Student authentication
 export async function getStudentByNumber(studentNumber: string) {
@@ -797,7 +775,7 @@ export async function checkAndUpdateAchievements(studentId: number): Promise<any
     const studentStats = await db.execute(sql.raw(`
       SELECT 
         (SELECT COUNT(DISTINCT badgeId) FROM studentBadges WHERE studentId = ${studentId}) as badgeCount,
-        (SELECT COUNT(*) FROM lotteryRecords WHERE studentId = ${studentId}) as gachaCount,
+        (SELECT COUNT(*) FROM gachaHistory WHERE studentId = ${studentId}) as gachaCount,
         (SELECT SUM(points) FROM pointsHistory WHERE studentId = ${studentId} AND changeType = 'EARN') as totalPointsEarned,
         (SELECT COUNT(DISTINCT badgeId) FROM studentBadges WHERE studentId = ${studentId} AND quality = 'GOLD') as goldBadgeCount,
         (SELECT COUNT(DISTINCT badgeId) FROM studentBadges WHERE studentId = ${studentId} AND quality = 'RAINBOW') as rainbowBadgeCount,

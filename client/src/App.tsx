@@ -19,7 +19,7 @@ import RewardsPage from "@/pages/RewardsPage";
 import AdminSettings from "./pages/AdminSettings";
 import BadgeImageManagement from "./pages/BadgeImageManagement";
 import Students from "./pages/Students";
-import Lottery from "./pages/Lottery";
+
 import StudentView from "./pages/StudentView";
 import StudentLogin from "./pages/StudentLogin";
 import StudentDashboard from "./pages/StudentDashboard";
@@ -30,7 +30,7 @@ function Router() {
       <Route path={"/"} component={Home} />
       <Route path={"/students"} component={Students} />
       <Route path={"/student/:id"} component={StudentProfile} />
-      <Route path={"/lottery"} component={Lottery} />
+
       <Route path={"/student-view"} component={StudentView} />
       <Route path={"/student-login"} component={StudentLogin} />
       <Route path={"/student-dashboard"} component={StudentDashboard} />

@@ -204,12 +204,7 @@ export default function Students() {
       <main className="container mx-auto px-4 py-8">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-3xl font-bold text-indigo-900">學生積分管理</h2>
-          <Link href="/lottery">
-            <Button variant="outline" className="gap-2">
-              <Trophy className="w-4 h-4" />
-              抽獎系統
-            </Button>
-          </Link>
+
         </div>
 
         {selectedStudents.length > 0 && (

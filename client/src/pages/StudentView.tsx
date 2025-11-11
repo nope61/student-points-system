@@ -27,10 +27,7 @@ export default function StudentView() {
     { studentId: parseInt(selectedStudentId), limit: 50 },
     { enabled: !!selectedStudentId }
   );
-  const { data: lotteryHistory } = trpc.lottery.history.useQuery(
-    { studentId: parseInt(selectedStudentId), limit: 50 },
-    { enabled: !!selectedStudentId }
-  );
+
 
   if (studentsLoading) {
     return (
@@ -159,41 +156,7 @@ export default function StudentView() {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Trophy className="w-5 h-5" />
-                    抽獎記錄
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2 max-h-96 overflow-y-auto">
-                    {lotteryHistory && lotteryHistory.length > 0 ? (
-                      lotteryHistory.map((record) => (
-                        <div
-                          key={record.id}
-                          className="flex items-center justify-between p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg hover:shadow-md transition-shadow"
-                        >
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-1">
-                              <span className="text-2xl">🎁</span>
-                              <span className="font-semibold text-purple-700 text-lg">
-                                {record.prize}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                              <span>消耗 {record.pointsSpent} 積分</span>
-                              <span>{new Date(record.createdAt).toLocaleString('zh-TW')}</span>
-                            </div>
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <p className="text-center text-muted-foreground py-8">暫無抽獎記錄</p>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+
             </>
           )}
 

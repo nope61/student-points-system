@@ -27,18 +27,12 @@ export default function StudentDashboard() {
     { studentId: student?.id, limit: 50 },
     { enabled: !!student?.id }
   );
-  const { data: lotteryHistory } = trpc.lottery.history.useQuery(
-    { studentId: student?.id, limit: 50 },
-    { enabled: !!student?.id }
-  );
+
   const utils = trpc.useUtils();
 
   const [editNameOpen, setEditNameOpen] = useState(false);
   const [newName, setNewName] = useState("");
-  const [lotteryDialogOpen, setLotteryDialogOpen] = useState(false);
-  const [pointsSpent, setPointsSpent] = useState("");
-  const [resultDialogOpen, setResultDialogOpen] = useState(false);
-  const [prizeResult, setPrizeResult] = useState("");
+
 
   useEffect(() => {
     if (!isLoading && !student) {
@@ -73,25 +67,7 @@ export default function StudentDashboard() {
   const [newAchievements, setNewAchievements] = useState<any[]>([]);
   const [showAchievementModal, setShowAchievementModal] = useState(false);
 
-  const drawLottery = trpc.lottery.drawForStudent.useMutation({
-    onSuccess: (data: any) => {
-      setPrizeResult(data.prize);
-      setResultDialogOpen(true);
-      utils.studentAuth.me.invalidate();
-      utils.lottery.history.invalidate();
-      setLotteryDialogOpen(false);
-      setPointsSpent("");
-      
-      // Show achievement unlock modal if any new achievements
-      if (data.newAchievements && data.newAchievements.length > 0) {
-        setNewAchievements(data.newAchievements);
-        setShowAchievementModal(true);
-      }
-    },
-    onError: (error: any) => {
-      toast.error(`抽獎失敗: ${error.message}`);
-    },
-  });
+
 
   const handleUpdateName = () => {
     if (!newName.trim()) {
@@ -103,30 +79,7 @@ export default function StudentDashboard() {
     }
   };
 
-  const handleDrawLottery = () => {
-    if (!pointsSpent) {
-      toast.error("請輸入消耗積分");
-      return;
-    }
 
-    const points = parseInt(pointsSpent);
-    if (isNaN(points) || points <= 0) {
-      toast.error("請輸入有效的積分數量");
-      return;
-    }
-
-    if (student && student.currentPoints < points) {
-      toast.error("積分不足");
-      return;
-    }
-
-    if (student) {
-      drawLottery.mutate({
-        studentId: student.id,
-        pointsSpent: points,
-      });
-    }
-  };
 
   if (isLoading) {
     return (
@@ -288,32 +241,7 @@ export default function StudentDashboard() {
             </Card>
           </div>
 
-          <Card className="border-2 border-purple-200">
-            <CardHeader className="bg-gradient-to-r from-purple-500 to-pink-500 text-white">
-              <CardTitle className="text-2xl flex items-center gap-3">
-                <Sparkles className="w-6 h-6" />
-                參與抽獎
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-6">
-              <p className="text-muted-foreground mb-4">
-                使用您的積分參與抽獎，有機會獲得不同等級的獎品！
-              </p>
-              <Button
-                onClick={() => setLotteryDialogOpen(true)}
-                className="w-full h-12 text-lg gap-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
-                disabled={student.currentPoints === 0}
-              >
-                <Sparkles className="w-5 h-5" />
-                立即抽獎
-              </Button>
-              {student.currentPoints === 0 && (
-                <p className="text-sm text-muted-foreground text-center mt-2">
-                  積分不足，無法參與抽獎
-                </p>
-              )}
-            </CardContent>
-          </Card>
+
 
           <Card>
             <CardHeader>
@@ -354,41 +282,7 @@ export default function StudentDashboard() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Trophy className="w-5 h-5" />
-                我的抽獎記錄
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2 max-h-96 overflow-y-auto">
-                {lotteryHistory && lotteryHistory.length > 0 ? (
-                  lotteryHistory.map((record) => (
-                    <div
-                      key={record.id}
-                      className="flex items-center justify-between p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg hover:shadow-md transition-shadow"
-                    >
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-1">
-                          <span className="text-2xl">🎁</span>
-                          <span className="font-semibold text-purple-700 text-lg">
-                            {record.prize}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                          <span>消耗 {record.pointsSpent} 積分</span>
-                          <span>{new Date(record.createdAt).toLocaleString('zh-TW')}</span>
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-center text-muted-foreground py-8">暫無抽獎記錄</p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+
         </div>
       </main>
 
@@ -421,65 +315,7 @@ export default function StudentDashboard() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={lotteryDialogOpen} onOpenChange={setLotteryDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>參與抽獎</DialogTitle>
-            <DialogDescription>
-              請輸入要消耗的積分數量（當前積分: {student.currentPoints}）
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="points">消耗積分</Label>
-              <Input
-                id="points"
-                type="number"
-                min="1"
-                max={student.currentPoints}
-                value={pointsSpent}
-                onChange={(e) => setPointsSpent(e.target.value)}
-                placeholder="請輸入積分"
-              />
-            </div>
-            <div className="text-sm text-muted-foreground">
-              <p className="font-semibold mb-2">獎項說明：</p>
-              <div className="grid grid-cols-2 gap-2">
-                <div className="p-2 bg-yellow-50 rounded">🥇 一等獎 (5%)</div>
-                <div className="p-2 bg-gray-100 rounded">🥈 二等獎 (15%)</div>
-                <div className="p-2 bg-orange-50 rounded">🥉 三等獎 (30%)</div>
-                <div className="p-2 bg-blue-50 rounded">🎁 參與獎 (50%)</div>
-              </div>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setLotteryDialogOpen(false)}>
-              取消
-            </Button>
-            <Button onClick={handleDrawLottery} disabled={drawLottery.isPending}>
-              {drawLottery.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              確認抽獎
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
-      <Dialog open={resultDialogOpen} onOpenChange={setResultDialogOpen}>
-        <DialogContent className="text-center">
-          <DialogHeader>
-            <DialogTitle className="text-2xl">🎉 恭喜獲得</DialogTitle>
-          </DialogHeader>
-          <div className="py-8">
-            <p className="text-5xl font-bold text-purple-600 mb-4">{prizeResult}</p>
-            <p className="text-muted-foreground">恭喜您獲得了 {prizeResult}！</p>
-          </div>
-          <DialogFooter>
-            <Button onClick={() => setResultDialogOpen(false)} className="w-full">
-              確定
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       {/* Achievement Unlock Modal */}
       {showAchievementModal && (

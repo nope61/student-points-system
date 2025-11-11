@@ -37,14 +37,6 @@ export const gachaHistory = mysqlTable("gachaHistory", {
 	keyQuality: mysqlEnum(['STANDARD','GOLD','ASTRAL','RAINBOW']).default('STANDARD').notNull(),
 });
 
-export const lotteryRecords = mysqlTable("lotteryRecords", {
-	id: int().autoincrement().notNull(),
-	studentId: int().notNull(),
-	pointsSpent: int().notNull(),
-	prize: varchar({ length: 200 }),
-	operatorId: int().notNull(),
-	createdAt: timestamp({ mode: 'string' }).default('CURRENT_TIMESTAMP').notNull(),
-});
 
 export const pityCounter = mysqlTable("pityCounter", {
 	id: int().autoincrement().notNull(),
@@ -166,7 +158,7 @@ export type InsertGachaHistory = typeof gachaHistory.$inferInsert;
 export type InsertBadge = typeof badges.$inferInsert;
 export type InsertStudentModificationHistory = typeof studentModificationHistory.$inferInsert;
 export type InsertPointRecord = typeof pointRecords.$inferInsert;
-export type InsertLotteryRecord = typeof lotteryRecords.$inferInsert;
+
 export type InsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type InsertStudent = typeof students.$inferInsert;

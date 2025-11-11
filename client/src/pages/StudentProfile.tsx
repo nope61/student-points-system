@@ -51,10 +51,7 @@ export default function StudentProfile() {
     { enabled: !!studentId }
   );
   
-  const { data: lotteryRecords, isLoading: lotteryLoading } = trpc.lottery.history.useQuery(
-    { studentId: studentId! },
-    { enabled: !!studentId }
-  );
+
   
   const { data: gachaRecords, isLoading: gachaLoading } = trpc.gacha.getGachaHistory.useQuery(
     { studentId: studentId!, limit: 50 },
@@ -88,7 +85,7 @@ export default function StudentProfile() {
     },
   });
 
-  const isLoading = studentLoading || recordsLoading || lotteryLoading;
+  const isLoading = studentLoading || recordsLoading;
 
   // 計算積分趨勢數據
   const chartData = pointRecords?.map((record: any, index: number) => {
@@ -510,41 +507,7 @@ export default function StudentProfile() {
             </CardContent>
           </Card>
 
-          {/* 抽獎記錄 */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Award className="w-5 h-5" />
-                抽獎記錄
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {lotteryRecords && lotteryRecords.length > 0 ? (
-                <div className="space-y-3 max-h-96 overflow-y-auto">
-                  {lotteryRecords.map((record: any) => (
-                    <div
-                      key={record.id}
-                      className="flex items-center justify-between p-3 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg border border-yellow-200"
-                    >
-                      <div className="flex-1">
-                        <p className="font-medium text-orange-700">{record.prize}</p>
-                        <p className="text-sm text-muted-foreground">
-                          消耗積分: {record.pointsSpent}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {new Date(record.createdAt).toLocaleString('zh-TW')}
-                        </p>
-                      </div>
-                      <Award className="w-8 h-8 text-yellow-500" />
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-center text-muted-foreground py-8">暫無抽獎記錄</p>
-              )}
-            </CardContent>
-          </Card>
-          
+
           {/* 徽章抽獎記錄 */}
           <Card>
             <CardHeader>
