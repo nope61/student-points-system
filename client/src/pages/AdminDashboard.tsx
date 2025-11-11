@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_LOGO, APP_TITLE } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { Users, Trophy, TrendingUp, LogOut, Settings, Image, Award, Gift, Sparkles } from "lucide-react";
+import { Users, Trophy, TrendingUp, LogOut, Settings, Image, Award, Gift, Sparkles, Target } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
 
@@ -33,22 +33,40 @@ export default function AdminDashboard() {
       bgColor: "from-indigo-50 to-indigo-100",
     },
     {
+      title: "成就管理",
+      description: "新增、編輯、刪除成就，設定成就條件和獎勵",
+      icon: Target,
+      href: "/admin/achievements",
+      color: "from-purple-500 to-pink-500",
+      borderColor: "border-purple-200",
+      bgColor: "from-purple-50 to-purple-100",
+    },
+    {
+      title: "獎品管理",
+      description: "新增、編輯、刪除獎品，設定兌換成本",
+      icon: Gift,
+      href: "/admin/rewards",
+      color: "from-pink-500 to-rose-500",
+      borderColor: "border-pink-200",
+      bgColor: "from-pink-50 to-pink-100",
+    },
+    {
       title: "徽章圖片管理",
       description: "上傳和管理榮耀徽章圖片資源",
       icon: Image,
       href: "/admin/badge-images",
-      color: "from-purple-500 to-pink-500",
-      borderColor: "border-purple-200",
-      bgColor: "from-purple-50 to-purple-100",
+      color: "from-rose-500 to-red-500",
+      borderColor: "border-rose-200",
+      bgColor: "from-rose-50 to-rose-100",
     },
     {
       title: "系統設定",
       description: "全服公告、系統重置、資料庫管理",
       icon: Settings,
       href: "/admin/settings",
-      color: "from-pink-500 to-rose-500",
-      borderColor: "border-pink-200",
-      bgColor: "from-pink-50 to-pink-100",
+      color: "from-red-500 to-orange-500",
+      borderColor: "border-red-200",
+      bgColor: "from-red-50 to-red-100",
     },
   ];
 
@@ -130,7 +148,7 @@ export default function AdminDashboard() {
               <Sparkles className="w-6 h-6 text-indigo-600" />
               快捷操作
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {quickActions.map((action) => (
                 <Link key={action.href} href={action.href}>
                   <Card className={`hover:shadow-2xl transition-all duration-300 border-2 ${action.borderColor} cursor-pointer h-full`}>

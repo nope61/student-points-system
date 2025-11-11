@@ -20,6 +20,8 @@ import AdminSettings from "./pages/AdminSettings";
 import BadgeImageManagement from "./pages/BadgeImageManagement";
 import Students from "./pages/Students";
 import AdminDashboard from "./pages/AdminDashboard";
+import AchievementManagement from "./pages/AchievementManagement";
+import RewardManagement from "./pages/RewardManagement";
 
 import StudentView from "./pages/StudentView";
 import StudentLogin from "./pages/StudentLogin";
@@ -48,6 +50,8 @@ function Router() {
       <Route path="/student/:id/rewards" component={RewardsPage} />
       <Route path="/admin/settings" component={AdminSettings} />
       <Route path="/admin/badge-images" component={BadgeImageManagement} />
+      <Route path="/admin/achievements" component={AchievementManagement} />
+      <Route path="/admin/rewards" component={RewardManagement} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

@@ -476,3 +476,10 @@
 - [x] 修復Home.tsx的登入後跳轉邏輯，改為跳轉到/admin
 - [x] 確認App.tsx中有/admin路由配置
 - [x] 測試管理員登入流程
+
+## 在AdminDashboard添加成就和獎品管理系統
+- [x] 檢查成就管理頁面是否存在
+- [x] 檢查獎品管理頁面是否存在
+- [x] 在AdminDashboard添加成就管理快捷卡片
+- [x] 在AdminDashboard添加獎品管理快捷卡片
+- [x] 確認App.tsx中有對應的路由配置
