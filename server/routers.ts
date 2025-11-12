@@ -784,9 +784,7 @@ export const appRouter = router({
           id,
           name,
           description,
-          icon,
           category,
-          conditionType,
           conditionValue as targetValue,
           rewardType,
           rewardAmount

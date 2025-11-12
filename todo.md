@@ -483,3 +483,8 @@
 - [x] 在AdminDashboard添加成就管理快捷卡片
 - [x] 在AdminDashboard添加獎品管理快捷卡片
 - [x] 確認App.tsx中有對應的路由配置
+
+## 修復getAllTemplates API的SQL查詢錯誤
+- [x] 檢查資料庫中achievements表的實際結構
+- [x] 修正getAllTemplates API的SQL查詢，移除不存在的欄位
+- [x] 測試API是否正常運作

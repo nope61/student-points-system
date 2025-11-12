@@ -34,6 +34,21 @@ export default function AchievementManagement() {
     ULTIMATE_LEGEND: "bg-red-500"
   };
 
+  const getCategoryIcon = (category: string) => {
+    switch (category) {
+      case "COLLECTOR":
+        return "📦";
+      case "CONNOISSEUR":
+        return "🎨";
+      case "MILESTONE":
+        return "🏆";
+      case "ULTIMATE_LEGEND":
+        return "👑";
+      default:
+        return "🎯";
+    }
+  };
+
   const getRewardIcon = (rewardType: string) => {
     switch (rewardType) {
       case "POINTS":
@@ -155,7 +170,7 @@ export default function AchievementManagement() {
                           <CardHeader className="pb-3">
                             <CardTitle className="text-lg flex items-center justify-between">
                               <span className="flex items-center gap-2">
-                                {achievement.icon}
+                                {getCategoryIcon(achievement.category)}
                                 {achievement.name}
                               </span>
                               <div className="flex items-center gap-1">
