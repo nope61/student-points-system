@@ -76,12 +76,14 @@ export default function AdminSettings() {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link href="/student-management">
-                <Button variant="ghost" size="sm">
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  返回管理頁面
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" onClick={() => window.history.back()}>
+                  返回上一頁
                 </Button>
-              </Link>
+                <Button variant="outline" size="sm" onClick={() => window.location.href = '/admin'}>
+                  返回首頁
+                </Button>
+              </div>
               <div className="flex items-center gap-2">
                 <Settings className="w-6 h-6 text-purple-600" />
                 <h1 className="text-2xl font-bold text-gray-800">系統設定</h1>

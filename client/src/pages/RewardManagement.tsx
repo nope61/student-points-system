@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -143,6 +144,14 @@ export default function RewardManagement() {
 
   return (
     <div className="container mx-auto py-8">
+      <div className="flex items-center gap-2 mb-4">
+        <Button variant="outline" size="sm" onClick={() => window.history.back()}>
+          返回上一頁
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => window.location.href = '/admin'}>
+          返回首頁
+        </Button>
+      </div>
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-3xl font-bold">獎品管理</h1>

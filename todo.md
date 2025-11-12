@@ -498,3 +498,10 @@
 - [x] 實作獎品刪除確認對話框
 - [x] 添加表單輸入驗證（zod schema）
 - [x] 測試所有CRUD操作
+
+## 為所有管理頁面添加統一導航按鈕
+- [x] 為AchievementManagement添加返回首頁和返回上一頁按鈕
+- [x] 為RewardManagement添加返回首頁和返回上一頁按鈕
+- [x] 為AdminSettings添加返回首頁和返回上一頁按鈕
+- [x] 為BadgeImageManagement添加返回首頁和返回上一頁按鈕
+- [x] 測試所有導航按鈕功能
