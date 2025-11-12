@@ -6,6 +6,7 @@ import { trpc } from "@/lib/trpc";
 import { Users, Trophy, TrendingUp, LogOut, Settings, Image, Award, Gift, Sparkles, Target } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
+import { useEffect } from "react";
 
 export default function AdminDashboard() {
   const { user, logout } = useAuth();
@@ -13,8 +14,13 @@ export default function AdminDashboard() {
   const { data: students } = trpc.students.list.useQuery();
 
   // Redirect if not authenticated
+  useEffect(() => {
+    if (!user) {
+      setLocation("/");
+    }
+  }, [user, setLocation]);
+
   if (!user) {
-    setLocation("/");
     return null;
   }
 

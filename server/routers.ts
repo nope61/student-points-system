@@ -4,6 +4,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
+import { execute } from "./db";
 import { TRPCError } from "@trpc/server";
 import { eq, sql } from "drizzle-orm";
 import { rewards, rewardRedemptions, students } from "../drizzle/schema";
@@ -820,10 +821,10 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
-        const result = await db.execute(`
+        const result = await execute(`
           INSERT INTO achievements (name, description, category, conditionType, conditionValue, rewardType, rewardAmount)
-          VALUES (?, ?, ?, ?, ?, ?, ?)
-        `, [input.name, input.description, input.category, input.conditionType, input.conditionValue, input.rewardType, input.rewardAmount]);
+          VALUES ('${input.name.replace(/'/g, "''")}', '${input.description.replace(/'/g, "''")}', '${input.category}', '${input.conditionType}', ${input.conditionValue}, '${input.rewardType}', ${input.rewardAmount})
+        `);
         return { success: true, id: (result as any).insertId };
       }),
     updateAchievement: protectedProcedure
@@ -840,17 +841,23 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
-        await db.execute(`
+        await execute(`
           UPDATE achievements
-          SET name = ?, description = ?, category = ?, conditionType = ?, conditionValue = ?, rewardType = ?, rewardAmount = ?
-          WHERE id = ?
-        `, [input.name, input.description, input.category, input.conditionType, input.conditionValue, input.rewardType, input.rewardAmount, input.id]);
+          SET name = '${input.name.replace(/'/g, "''")}', 
+              description = '${input.description.replace(/'/g, "''")}', 
+              category = '${input.category}', 
+              conditionType = '${input.conditionType}', 
+              conditionValue = ${input.conditionValue}, 
+              rewardType = '${input.rewardType}', 
+              rewardAmount = ${input.rewardAmount}
+          WHERE id = ${input.id}
+        `);
         return { success: true };
       }),
     deleteAchievement: protectedProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
-        await db.execute(`DELETE FROM achievements WHERE id = ?`, [input.id]);
+        await execute(`DELETE FROM achievements WHERE id = ${input.id}`);
         return { success: true };
       }),
   }),
@@ -874,10 +881,10 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
-        const result = await db.execute(`
+        const result = await execute(`
           INSERT INTO rewards (name, description, rewardType, amount, goldenTalismansCost, rainbowStonesCost, stock, tier, icon)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `, [input.name, input.description, input.rewardType, input.amount, input.goldenTalismansCost, input.rainbowStonesCost, input.stock, input.tier, "🎁"]);
+          VALUES ('${input.name.replace(/'/g, "''")}', '${input.description.replace(/'/g, "''")}', '${input.rewardType}', ${input.amount}, ${input.goldenTalismansCost}, ${input.rainbowStonesCost}, ${input.stock}, ${input.tier}, '🎁')
+        `);
         return { success: true, id: (result as any).insertId };
       }),
     updateReward: protectedProcedure
@@ -895,17 +902,24 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
-        await db.execute(`
+        await execute(`
           UPDATE rewards
-          SET name = ?, description = ?, rewardType = ?, amount = ?, goldenTalismansCost = ?, rainbowStonesCost = ?, stock = ?, tier = ?
-          WHERE id = ?
-        `, [input.name, input.description, input.rewardType, input.amount, input.goldenTalismansCost, input.rainbowStonesCost, input.stock, input.tier, input.id]);
+          SET name = '${input.name.replace(/'/g, "''")}', 
+              description = '${input.description.replace(/'/g, "''")}', 
+              rewardType = '${input.rewardType}', 
+              amount = ${input.amount}, 
+              goldenTalismansCost = ${input.goldenTalismansCost}, 
+              rainbowStonesCost = ${input.rainbowStonesCost}, 
+              stock = ${input.stock}, 
+              tier = ${input.tier}
+          WHERE id = ${input.id}
+        `);
         return { success: true };
       }),
     deleteReward: protectedProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
-        await db.execute(`DELETE FROM rewards WHERE id = ?`, [input.id]);
+        await execute(`DELETE FROM rewards WHERE id = ${input.id}`);
         return { success: true };
       }),
 

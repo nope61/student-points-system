@@ -192,7 +192,7 @@ export default function AchievementManagement() {
       </div>
 
       <div className="space-y-8">
-        {Object.entries(groupedAchievements || {}).map(([category, categoryAchievements]) => (
+        {Object.entries(groupedAchievements || {}).map(([category, categoryAchievements]: [string, any]) => (
           <div key={category}>
             <div className="flex items-center gap-3 mb-4">
               <div className={`w-10 h-10 rounded-full ${categoryColors[category]} flex items-center justify-center text-white text-xl`}>
@@ -205,7 +205,7 @@ export default function AchievementManagement() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {categoryAchievements.map((achievement) => (
+              {categoryAchievements.map((achievement: any) => (
                 <Card key={achievement.id} className="hover:shadow-lg transition-shadow">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-lg flex items-center justify-between">

@@ -513,3 +513,8 @@
 - [x] 實作修改名稱表單和驗證
 - [x] 實作修改密碼表單和驗證
 - [x] 測試修改功能
+
+## 修復React渲染錯誤和TRPC API錯誤
+- [x] 修復AdminDashboard的setState in render錯誤（將navigate移到useEffect）
+- [x] 修復Home.tsx的setState in render錯誤（將navigate移到useEffect）
+- [x] 測試首頁和AdminDashboard的自動跳轉功能
