@@ -1,26 +1,57 @@
-import { useAuth } from "@/_core/hooks/useAuth";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { APP_LOGO, APP_TITLE } from "@/const";
+import { useState } from "react";
 import { trpc } from "@/lib/trpc";
-import { ArrowLeft, LogOut, Target, Plus, Edit, Trash2 } from "lucide-react";
-import { Link, useLocation } from "wouter";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Loader2, Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+type Achievement = {
+  id: number;
+  name: string;
+  description: string;
+  category: string;
+  targetValue: number;
+  rewardType: string;
+  rewardAmount: number;
+};
+
+type AchievementFormData = {
+  name: string;
+  description: string;
+  category: "COLLECTOR" | "CONNOISSEUR" | "MILESTONE" | "ULTIMATE_LEGEND";
+  conditionType: string;
+  conditionValue: number;
+  rewardType: "POINTS" | "GOLDEN_TALISMAN" | "RAINBOW_STONE";
+  rewardAmount: number;
+};
+
 export default function AchievementManagement() {
-  const { user, logout } = useAuth();
-  const [, setLocation] = useLocation();
+  const { data: achievements, isLoading, refetch } = trpc.achievements.getAllTemplates.useQuery();
+  const createMutation = trpc.achievements.createAchievement.useMutation();
+  const updateMutation = trpc.achievements.updateAchievement.useMutation();
+  const deleteMutation = trpc.achievements.deleteAchievement.useMutation();
 
-  // Redirect if not authenticated
-  if (!user) {
-    setLocation("/");
-    return null;
-  }
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [editingAchievement, setEditingAchievement] = useState<Achievement | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [formData, setFormData] = useState<AchievementFormData>({
+    name: "",
+    description: "",
+    category: "COLLECTOR",
+    conditionType: "BADGE_COUNT",
+    conditionValue: 1,
+    rewardType: "POINTS",
+    rewardAmount: 100,
+  });
 
-  const { data: achievementTemplates, isLoading } = trpc.achievements.getAllTemplates.useQuery();
-
-  const categoryNames: Record<string, string> = {
+  const categoryLabels: Record<string, string> = {
     COLLECTOR: "收藏家",
     CONNOISSEUR: "鑑賞家",
     MILESTONE: "里程碑",
@@ -52,9 +83,9 @@ export default function AchievementManagement() {
   const getRewardIcon = (rewardType: string) => {
     switch (rewardType) {
       case "POINTS":
-        return "💰";
+        return "⭐";
       case "GOLDEN_TALISMAN":
-        return "🎯";
+        return "🔑";
       case "RAINBOW_STONE":
         return "💎";
       default:
@@ -62,162 +93,301 @@ export default function AchievementManagement() {
     }
   };
 
-  const getRewardText = (rewardType: string) => {
-    switch (rewardType) {
-      case "POINTS":
-        return "積分";
-      case "GOLDEN_TALISMAN":
-        return "金符";
-      case "RAINBOW_STONE":
-        return "彩石";
-      default:
-        return "獎勵";
+  const handleOpenDialog = (achievement?: Achievement) => {
+    if (achievement) {
+      setEditingAchievement(achievement);
+      setFormData({
+        name: achievement.name,
+        description: achievement.description,
+        category: achievement.category as any,
+        conditionType: "BADGE_COUNT",
+        conditionValue: achievement.targetValue,
+        rewardType: achievement.rewardType as any,
+        rewardAmount: achievement.rewardAmount,
+      });
+    } else {
+      setEditingAchievement(null);
+      setFormData({
+        name: "",
+        description: "",
+        category: "COLLECTOR",
+        conditionType: "BADGE_COUNT",
+        conditionValue: 1,
+        rewardType: "POINTS",
+        rewardAmount: 100,
+      });
+    }
+    setIsDialogOpen(true);
+  };
+
+  const handleSubmit = async () => {
+    try {
+      if (editingAchievement) {
+        await updateMutation.mutateAsync({
+          id: editingAchievement.id,
+          ...formData,
+        });
+        toast.success("成就更新成功");
+      } else {
+        await createMutation.mutateAsync(formData);
+        toast.success("成就創建成功");
+      }
+      setIsDialogOpen(false);
+      refetch();
+    } catch (error: any) {
+      toast.error(error.message || "操作失敗");
     }
   };
 
+  const handleDelete = async () => {
+    if (!deletingId) return;
+    try {
+      await deleteMutation.mutateAsync({ id: deletingId });
+      toast.success("成就刪除成功");
+      setIsDeleteDialogOpen(false);
+      setDeletingId(null);
+      refetch();
+    } catch (error: any) {
+      toast.error(error.message || "刪除失敗");
+    }
+  };
+
+  const groupedAchievements = achievements?.reduce((acc, achievement) => {
+    const category = achievement.category;
+    if (!acc[category]) {
+      acc[category] = [];
+    }
+    acc[category].push(achievement);
+    return acc;
+  }, {} as Record<string, Achievement[]>);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
-      <header className="bg-white/80 backdrop-blur-sm shadow-sm border-b sticky top-0 z-10">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 sm:gap-3">
-            {APP_LOGO && (
-              <img src={APP_LOGO} alt="Logo" className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg" />
-            )}
-            <h1 className="text-lg sm:text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              {APP_TITLE}
-            </h1>
-          </div>
-          <div className="flex items-center gap-2 sm:gap-4">
-            <span className="hidden sm:inline text-sm text-muted-foreground">
-              管理員：{user.name}
-            </span>
-            <Button variant="outline" size="sm" onClick={() => logout()}>
-              <LogOut className="w-4 h-4 mr-2" />
-              登出
-            </Button>
-          </div>
+    <div className="container mx-auto py-8">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-3xl font-bold">成就管理</h1>
+          <p className="text-muted-foreground mt-1">管理系統中的所有成就模板</p>
         </div>
-      </header>
+        <Button onClick={() => handleOpenDialog()} className="gap-2">
+          <Plus className="w-4 h-4" />
+          新增成就
+        </Button>
+      </div>
 
-      <main className="container mx-auto px-4 py-8">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-center gap-4 mb-6">
-            <Link href="/admin">
-              <Button variant="outline" size="sm">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                返回控制台
-              </Button>
-            </Link>
-          </div>
-
-          <div className="mb-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-3xl sm:text-4xl font-bold mb-2 bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 bg-clip-text text-transparent flex items-center gap-3">
-                  <Target className="w-8 h-8 text-purple-600" />
-                  成就管理系統
-                </h2>
-                <p className="text-muted-foreground">管理所有成就模板，設定成就條件和獎勵。</p>
+      <div className="space-y-8">
+        {Object.entries(groupedAchievements || {}).map(([category, categoryAchievements]) => (
+          <div key={category}>
+            <div className="flex items-center gap-3 mb-4">
+              <div className={`w-10 h-10 rounded-full ${categoryColors[category]} flex items-center justify-center text-white text-xl`}>
+                {getCategoryIcon(category)}
               </div>
-              <Button
-                onClick={() => toast.info("新增成就功能開發中...")}
-                className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                新增成就
-              </Button>
+              <div>
+                <h2 className="text-2xl font-bold">{categoryLabels[category]}</h2>
+                <p className="text-sm text-muted-foreground">{categoryAchievements.length} 個成就</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {categoryAchievements.map((achievement) => (
+                <Card key={achievement.id} className="hover:shadow-lg transition-shadow">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-lg flex items-center justify-between">
+                      <span className="flex items-center gap-2">
+                        {getCategoryIcon(achievement.category)}
+                        {achievement.name}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleOpenDialog(achievement)}
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setDeletingId(achievement.id);
+                            setIsDeleteDialogOpen(true);
+                          }}
+                        >
+                          <Trash2 className="w-4 h-4 text-destructive" />
+                        </Button>
+                      </div>
+                    </CardTitle>
+                    <CardDescription>{achievement.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">目標值</span>
+                        <span className="font-medium">{achievement.targetValue}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">獎勵</span>
+                        <span className="font-medium">
+                          {getRewardIcon(achievement.rewardType)} {achievement.rewardAmount}
+                        </span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editingAchievement ? "編輯成就" : "新增成就"}</DialogTitle>
+            <DialogDescription>
+              {editingAchievement ? "修改成就的詳細資訊" : "創建一個新的成就模板"}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="name">成就名稱</Label>
+              <Input
+                id="name"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="例如：徽章收藏家"
+              />
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="description">成就描述</Label>
+              <Textarea
+                id="description"
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                placeholder="例如：收集10個不同的徽章"
+                rows={3}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="category">成就類別</Label>
+                <Select
+                  value={formData.category}
+                  onValueChange={(value: any) => setFormData({ ...formData, category: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="COLLECTOR">📦 收藏家</SelectItem>
+                    <SelectItem value="CONNOISSEUR">🎨 鑑賞家</SelectItem>
+                    <SelectItem value="MILESTONE">🏆 里程碑</SelectItem>
+                    <SelectItem value="ULTIMATE_LEGEND">👑 終極傳說</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="conditionType">條件類型</Label>
+                <Input
+                  id="conditionType"
+                  value={formData.conditionType}
+                  onChange={(e) => setFormData({ ...formData, conditionType: e.target.value })}
+                  placeholder="例如：BADGE_COUNT"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="conditionValue">目標值</Label>
+              <Input
+                id="conditionValue"
+                type="number"
+                value={formData.conditionValue}
+                onChange={(e) => setFormData({ ...formData, conditionValue: parseInt(e.target.value) || 0 })}
+                min="1"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="rewardType">獎勵類型</Label>
+                <Select
+                  value={formData.rewardType}
+                  onValueChange={(value: any) => setFormData({ ...formData, rewardType: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="POINTS">⭐ 積分</SelectItem>
+                    <SelectItem value="GOLDEN_TALISMAN">🔑 金符</SelectItem>
+                    <SelectItem value="RAINBOW_STONE">💎 彩石</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="rewardAmount">獎勵數量</Label>
+                <Input
+                  id="rewardAmount"
+                  type="number"
+                  value={formData.rewardAmount}
+                  onChange={(e) => setFormData({ ...formData, rewardAmount: parseInt(e.target.value) || 0 })}
+                  min="1"
+                />
+              </div>
             </div>
           </div>
 
-          {isLoading && (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground">載入中...</p>
-            </div>
-          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+              取消
+            </Button>
+            <Button
+              onClick={handleSubmit}
+              disabled={createMutation.isPending || updateMutation.isPending}
+            >
+              {(createMutation.isPending || updateMutation.isPending) && (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              )}
+              {editingAchievement ? "更新" : "創建"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-          {achievementTemplates && achievementTemplates.length === 0 && (
-            <Card className="border-2 border-dashed">
-              <CardContent className="py-12 text-center">
-                <Target className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                <p className="text-muted-foreground">尚無成就模板</p>
-              </CardContent>
-            </Card>
-          )}
-
-          {achievementTemplates && achievementTemplates.length > 0 && (
-            <div className="space-y-6">
-              {Object.entries(categoryNames).map(([category, categoryName]) => {
-                const categoryAchievements = achievementTemplates.filter(
-                  (a) => a.category === category
-                );
-
-                if (categoryAchievements.length === 0) return null;
-
-                return (
-                  <div key={category}>
-                    <div className="flex items-center gap-2 mb-4">
-                      <Badge className={`${categoryColors[category]} text-white`}>
-                        {categoryName}
-                      </Badge>
-                      <span className="text-sm text-muted-foreground">
-                        {categoryAchievements.length} 個成就
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {categoryAchievements.map((achievement) => (
-                        <Card key={achievement.id} className="hover:shadow-lg transition-shadow">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-lg flex items-center justify-between">
-                              <span className="flex items-center gap-2">
-                                {getCategoryIcon(achievement.category)}
-                                {achievement.name}
-                              </span>
-                              <div className="flex items-center gap-1">
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => toast.info("編輯成就功能開發中...")}
-                                >
-                                  <Edit className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => toast.info("刪除成就功能開發中...")}
-                                >
-                                  <Trash2 className="w-4 h-4 text-red-500" />
-                                </Button>
-                              </div>
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent>
-                            <p className="text-sm text-muted-foreground mb-3">
-                              {achievement.description}
-                            </p>
-                            <div className="flex items-center justify-between text-sm">
-                              <span className="text-muted-foreground">目標：{achievement.targetValue}</span>
-                              <span className="font-medium">
-                                {getRewardIcon(achievement.rewardType)} {achievement.rewardAmount} {getRewardText(achievement.rewardType)}
-                              </span>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </main>
-
-      <footer className="bg-white/80 backdrop-blur-sm border-t mt-20">
-        <div className="container mx-auto px-4 py-6 text-center text-sm text-muted-foreground">
-          <p>© 2025 {APP_TITLE}. 讓學習更有動力。</p>
-        </div>
-      </footer>
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>確認刪除</AlertDialogTitle>
+            <AlertDialogDescription>
+              您確定要刪除這個成就嗎？此操作無法撤銷。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setDeletingId(null)}>取消</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={deleteMutation.isPending}
+            >
+              {deleteMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              刪除
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

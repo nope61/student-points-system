@@ -488,3 +488,13 @@
 - [x] 檢查資料庫中achievements表的實際結構
 - [x] 修正getAllTemplates API的SQL查詢，移除不存在的欄位
 - [x] 測試API是否正常運作
+
+## 實作成就和獎品管理的完整CRUD功能
+- [x] 添加成就管理後端API（createAchievement、updateAchievement、deleteAchievement）
+- [x] 添加獎品管理後端API（createReward、updateReward、deleteReward）
+- [x] 實作成就管理前端表單對話框（新增/編輯）
+- [x] 實作成就刪除確認對話框
+- [x] 實作獎品管理前端表單對話框（新增/編輯）
+- [x] 實作獎品刪除確認對話框
+- [x] 添加表單輸入驗證（zod schema）
+- [x] 測試所有CRUD操作

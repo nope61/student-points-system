@@ -793,13 +793,107 @@ export const appRouter = router({
       `);
       return results;
     }),
+    createAchievement: protectedProcedure
+      .input(
+        z.object({
+          name: z.string().min(1, "名稱不能為空"),
+          description: z.string().min(1, "描述不能為空"),
+          category: z.enum(["COLLECTOR", "CONNOISSEUR", "MILESTONE", "ULTIMATE_LEGEND"]),
+          conditionType: z.string().min(1, "條件類型不能為空"),
+          conditionValue: z.number().min(1, "目標值必須大於0"),
+          rewardType: z.enum(["POINTS", "GOLDEN_TALISMAN", "RAINBOW_STONE"]),
+          rewardAmount: z.number().min(1, "獎勵數量必須大於0"),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const result = await db.execute(`
+          INSERT INTO achievements (name, description, category, conditionType, conditionValue, rewardType, rewardAmount)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+        `, [input.name, input.description, input.category, input.conditionType, input.conditionValue, input.rewardType, input.rewardAmount]);
+        return { success: true, id: (result as any).insertId };
+      }),
+    updateAchievement: protectedProcedure
+      .input(
+        z.object({
+          id: z.number(),
+          name: z.string().min(1, "名稱不能為空"),
+          description: z.string().min(1, "描述不能為空"),
+          category: z.enum(["COLLECTOR", "CONNOISSEUR", "MILESTONE", "ULTIMATE_LEGEND"]),
+          conditionType: z.string().min(1, "條件類型不能為空"),
+          conditionValue: z.number().min(1, "目標值必須大於0"),
+          rewardType: z.enum(["POINTS", "GOLDEN_TALISMAN", "RAINBOW_STONE"]),
+          rewardAmount: z.number().min(1, "獎勵數量必須大於0"),
+        })
+      )
+      .mutation(async ({ input }) => {
+        await db.execute(`
+          UPDATE achievements
+          SET name = ?, description = ?, category = ?, conditionType = ?, conditionValue = ?, rewardType = ?, rewardAmount = ?
+          WHERE id = ?
+        `, [input.name, input.description, input.category, input.conditionType, input.conditionValue, input.rewardType, input.rewardAmount, input.id]);
+        return { success: true };
+      }),
+    deleteAchievement: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.execute(`DELETE FROM achievements WHERE id = ?`, [input.id]);
+        return { success: true };
+      }),
   }),
 
   rewards: router({
     getAllRewards: publicProcedure.query(async () => {
-      const results = await db.execute(`SELECT * FROM rewards WHERE stock > 0 ORDER BY tier`);
+      const results = await db.execute(`SELECT * FROM rewards ORDER BY tier`);
       return results;
     }),
+    createReward: protectedProcedure
+      .input(
+        z.object({
+          name: z.string().min(1, "名稱不能為空"),
+          description: z.string().min(1, "描述不能為空"),
+          rewardType: z.string().min(1, "獎品類型不能為空"),
+          amount: z.number().min(1, "獎勵數量必須大於0"),
+          goldenTalismansCost: z.number().min(0, "金符成本不能為負"),
+          rainbowStonesCost: z.number().min(0, "彩石成本不能為負"),
+          stock: z.number().min(-1, "庫存不能小於-1"),
+          tier: z.number().min(1, "等級必須大於0"),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const result = await db.execute(`
+          INSERT INTO rewards (name, description, rewardType, amount, goldenTalismansCost, rainbowStonesCost, stock, tier, icon)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `, [input.name, input.description, input.rewardType, input.amount, input.goldenTalismansCost, input.rainbowStonesCost, input.stock, input.tier, "🎁"]);
+        return { success: true, id: (result as any).insertId };
+      }),
+    updateReward: protectedProcedure
+      .input(
+        z.object({
+          id: z.number(),
+          name: z.string().min(1, "名稱不能為空"),
+          description: z.string().min(1, "描述不能為空"),
+          rewardType: z.string().min(1, "獎品類型不能為空"),
+          amount: z.number().min(1, "獎勵數量必須大於0"),
+          goldenTalismansCost: z.number().min(0, "金符成本不能為負"),
+          rainbowStonesCost: z.number().min(0, "彩石成本不能為負"),
+          stock: z.number().min(-1, "庫存不能小於-1"),
+          tier: z.number().min(1, "等級必須大於0"),
+        })
+      )
+      .mutation(async ({ input }) => {
+        await db.execute(`
+          UPDATE rewards
+          SET name = ?, description = ?, rewardType = ?, amount = ?, goldenTalismansCost = ?, rainbowStonesCost = ?, stock = ?, tier = ?
+          WHERE id = ?
+        `, [input.name, input.description, input.rewardType, input.amount, input.goldenTalismansCost, input.rainbowStonesCost, input.stock, input.tier, input.id]);
+        return { success: true };
+      }),
+    deleteReward: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.execute(`DELETE FROM rewards WHERE id = ?`, [input.id]);
+        return { success: true };
+      }),
 
     getRedemptionHistory: publicProcedure
       .input(z.object({ studentId: z.number() }))
