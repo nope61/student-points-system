@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { APP_TITLE, getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { Loader2, Plus, Minus, Trophy, Home, CheckSquare, Square, Eye, History } from "lucide-react";
+import { Loader2, Plus, Minus, Trophy, Home, CheckSquare, Square, Eye, History, Edit, Key } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Link } from "wouter";
@@ -31,6 +31,10 @@ export default function Students() {
   const [batchDialogOpen, setBatchDialogOpen] = useState(false);
   const [operationType, setOperationType] = useState<"add" | "subtract">("add");
   const [batchOperationType, setBatchOperationType] = useState<"add" | "subtract">("add");
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editingStudent, setEditingStudent] = useState<{ id: number; name: string } | null>(null);
+  const [newName, setNewName] = useState("");
+  const [newPassword, setNewPassword] = useState("");
 
   const addPoints = trpc.points.add.useMutation({
     onSuccess: (data) => {
@@ -56,6 +60,28 @@ export default function Students() {
     },
     onError: (error: any) => {
       toast.error(`批量操作失敗: ${error.message}`);
+    },
+  });
+
+  const updateName = trpc.students.updateName.useMutation({
+    onSuccess: () => {
+      toast.success("名稱修改成功");
+      utils.students.list.invalidate();
+      setEditDialogOpen(false);
+      setNewName("");
+    },
+    onError: (error) => {
+      toast.error(`修改名稱失敗: ${error.message}`);
+    },
+  });
+
+  const resetPassword = trpc.students.resetPassword.useMutation({
+    onSuccess: (data) => {
+      toast.success(data.message);
+      setNewPassword("");
+    },
+    onError: (error) => {
+      toast.error(`重置密碼失敗: ${error.message}`);
     },
   });
 
@@ -270,7 +296,7 @@ export default function Students() {
             >
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
+                     <div className="flex items-center gap-2">
                     <span>{student.name}</span>
                     <Link href={`/student/${student.id}`}>
                       <Button 
@@ -283,6 +309,20 @@ export default function Students() {
                         查看
                       </Button>
                     </Link>
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditingStudent({ id: student.id, name: student.name });
+                        setNewName(student.name);
+                        setEditDialogOpen(true);
+                      }}
+                      className="gap-1"
+                    >
+                      <Edit className="w-3 h-3" />
+                      編輯
+                    </Button>
                   </div>
                   <span className="text-sm font-normal text-muted-foreground">
                     {student.studentNumber}
@@ -453,6 +493,92 @@ export default function Students() {
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
               )}
               確認
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>編輯學生資料</DialogTitle>
+            <DialogDescription>
+              修改學生的名稱或重置密碼
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-6 py-4">
+            <div className="space-y-4">
+              <h3 className="text-sm font-semibold">修改名稱</h3>
+              <div className="space-y-2">
+                <Label htmlFor="newName">新名稱</Label>
+                <Input
+                  id="newName"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="請輸入新名稱"
+                />
+              </div>
+              <Button 
+                onClick={() => {
+                  if (!editingStudent || !newName.trim()) {
+                    toast.error("請輸入名稱");
+                    return;
+                  }
+                  updateName.mutate({ id: editingStudent.id, name: newName.trim() });
+                }}
+                disabled={updateName.isPending || !newName.trim()}
+                className="w-full"
+              >
+                {updateName.isPending && (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                )}
+                <Edit className="w-4 h-4 mr-2" />
+                保存名稱
+              </Button>
+            </div>
+
+            <div className="border-t pt-4 space-y-4">
+              <h3 className="text-sm font-semibold">重置密碼</h3>
+              <div className="space-y-2">
+                <Label htmlFor="newPassword">新密碼</Label>
+                <Input
+                  id="newPassword"
+                  type="text"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="請輸入新密碼"
+                />
+              </div>
+              <Button 
+                onClick={() => {
+                  if (!editingStudent || !newPassword.trim()) {
+                    toast.error("請輸入新密碼");
+                    return;
+                  }
+                  resetPassword.mutate({ id: editingStudent.id, newPassword: newPassword.trim() });
+                }}
+                disabled={resetPassword.isPending || !newPassword.trim()}
+                variant="destructive"
+                className="w-full"
+              >
+                {resetPassword.isPending && (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                )}
+                <Key className="w-4 h-4 mr-2" />
+                重置密碼
+              </Button>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => {
+              setEditDialogOpen(false);
+              setNewName("");
+              setNewPassword("");
+              setEditingStudent(null);
+            }}>
+              關閉
             </Button>
           </DialogFooter>
         </DialogContent>

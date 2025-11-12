@@ -55,6 +55,20 @@ export const appRouter = router({
         return { success: true };
       }),
     
+    resetPassword: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        newPassword: z.string().min(1, "密碼不能為空"),
+      }))
+      .mutation(async ({ input }) => {
+        const student = await db.getStudentById(input.id);
+        if (!student) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: '找不到學生' });
+        }
+        await db.updateStudentPassword(input.id, input.newPassword);
+        return { success: true, message: '密碼重置成功' };
+      }),
+    
     list: publicProcedure.query(async () => {
       return await db.getAllStudents();
     }),

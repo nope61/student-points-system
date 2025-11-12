@@ -505,3 +505,11 @@
 - [x] 為AdminSettings添加返回首頁和返回上一頁按鈕
 - [x] 為BadgeImageManagement添加返回首頁和返回上一頁按鈕
 - [x] 測試所有導航按鈕功能
+
+## 在學生積分管理頁面添加修改學生資料功能
+- [x] 添加後端API支援修改學生名稱（updateStudentName）
+- [x] 添加後端API支援修改學生密碼（updateStudentPassword）
+- [x] 在Students.tsx添加編輯學生資料對話框
+- [x] 實作修改名稱表單和驗證
+- [x] 實作修改密碼表單和驗證
+- [x] 測試修改功能
