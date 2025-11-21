@@ -518,3 +518,9 @@
 - [x] 修復AdminDashboard的setState in render錯誤（將navigate移到useEffect）
 - [x] 修復Home.tsx的setState in render錯誤（將navigate移到useEffect）
 - [x] 測試首頁和AdminDashboard的自動跳轉功能
+
+## 上傳專案到GitHub
+- [ ] 檢查GitHub CLI狀態和git配置
+- [ ] 創建GitHub repository
+- [ ] 推送所有檔案到GitHub
+- [ ] 確認上傳成功
